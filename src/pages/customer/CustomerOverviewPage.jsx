@@ -16,8 +16,9 @@ export function CustomerOverviewPage() {
   const [selectedProduct, setSelectedProduct] = useState(null)
 
   const firstName = (user?.name || 'there').trim().split(/\s+/)[0]
-  const savedDrops = activeDrops.filter((p) => isSaved(p.id))
-  const endingSoon = activeDrops
+  const realDrops = activeDrops.filter((p) => !p.demo)
+  const savedDrops = realDrops.filter((p) => isSaved(p.id))
+  const endingSoon = realDrops
     .filter((p) => p.days > 0 && p.days <= 7)
     .sort((a, b) => a.days - b.days)
     .slice(0, 3)
@@ -44,10 +45,18 @@ export function CustomerOverviewPage() {
             </span>
           </h1>
           <p className="cp-short-copy">
-            Shop <b>{activeDrops.length} new drops</b> from Indian brands.
+            {realDrops.length > 0 ? (
+              <>Shop <b>{realDrops.length} live drop{realDrops.length === 1 ? '' : 's'}</b> from Indian brands.</>
+            ) : (
+              <>Fresh drops from Indian brands appear here as they launch.</>
+            )}
           </p>
           <p className="cp-long-copy">
-            Explore today’s <b>{activeDrops.length} drops</b> from emerging Indian brands.
+            {realDrops.length > 0 ? (
+              <>Explore today’s <b>{realDrops.length} live drop{realDrops.length === 1 ? '' : 's'}</b> from emerging Indian brands.</>
+            ) : (
+              <>Real brand launches appear here live as soon as founders publish.</>
+            )}
           </p>
           <Link to="/customer/discover" className="cp-btn primary">
             Discover drops <ArrowRight size={17} aria-hidden="true" />

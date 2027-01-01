@@ -99,7 +99,7 @@ export function CustomerBillingPage() {
       await billingApi.switchPlan({ portal: 'customer', planId, billingCycle: cycle })
       const data = await billingApi.get('customer')
       applyData(data)
-      showToast('Membership plan updated (demo billing).', 'success')
+      showToast('Membership plan updated.', 'success')
     } catch (err) {
       showToast(err.response?.data?.error || 'Could not update plan.', 'error')
     } finally {
@@ -216,7 +216,7 @@ export function CustomerBillingPage() {
           <h2>{isPlus && profile?.nextBillingAt ? formatDateIN(profile.nextBillingAt, true) : 'None'}</h2>
         </div>
         <div className="cp-panel">
-          <p>Total billed · demo</p>
+          <p>Total billed</p>
           <h2>{formatMoney(totalPaid)}</h2>
         </div>
       </div>
@@ -312,7 +312,7 @@ export function CustomerBillingPage() {
                     </strong>
                     <small>
                       {profile?.autopayEnabled
-                        ? `${formatMoney(profile.planPrice || 0)} · AutoPay enabled (demo)`
+                        ? `${formatMoney(profile.planPrice || 0)} · AutoPay enabled`
                         : 'No payment scheduled'}
                     </small>
                   </span>
@@ -341,7 +341,7 @@ export function CustomerBillingPage() {
               </div>
               {methods.length === 0 ? (
                 <p style={{ fontSize: 14 }}>
-                  No saved methods yet. Add a masked UPI handle or card last-4 digits (demo).
+                  No saved methods yet. Add a masked UPI handle or card last-4 digits.
                 </p>
               ) : (
                 <div>
@@ -407,7 +407,7 @@ export function CustomerBillingPage() {
               <span className="cp-chip gray">{invoices.length}</span>
             </div>
             {invoices.length === 0 ? (
-              <p style={{ fontSize: 14 }}>Your demo billing receipts will appear here.</p>
+              <p style={{ fontSize: 14 }}>Your billing receipts will appear here.</p>
             ) : (
               <div>
                 {invoices.map((inv) => (
@@ -420,7 +420,7 @@ export function CustomerBillingPage() {
                         #{inv.invoiceCode} · {formatMoney(inv.total)}
                       </strong>
                       <small>
-                        {formatDateIN(inv.paidAt, true)} · {inv.paymentMethodLabel || 'Demo method'}
+                        {formatDateIN(inv.paidAt, true)} · {inv.paymentMethodLabel || 'Payment method'}
                       </small>
                     </span>
                     <div className="cp-btns" style={{ gap: 4 }}>
@@ -515,7 +515,7 @@ export function CustomerBillingPage() {
 
       {/* Add Payment Method Modal */}
       {methodOpen && (
-        <CustomerModal title="Add payment method (demo)" onClose={() => setMethodOpen(false)}>
+        <CustomerModal title="Add payment method" onClose={() => setMethodOpen(false)}>
           <form onSubmit={handleAddMethod}>
             <div className="cp-notice">
               <Info size={16} aria-hidden="true" />

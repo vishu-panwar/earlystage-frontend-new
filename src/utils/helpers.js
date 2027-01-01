@@ -108,13 +108,8 @@ export function byBidDescending(entries) {
 }
 
 export function buildStandings(day, userBids = []) {
-  const simulated = Array.from({ length: AUCTION_SLOTS }, (_, i) => ({
-    amount: 2500 - i * 100,
-    brand: `Demo brand ${i + 1}`,
-    simulated: true,
-  }))
   const mine = userBids.filter((b) => b.day === day)
-  return byBidDescending(simulated.concat(mine))
+  return byBidDescending(mine)
 }
 
 export const SAMPLE_BOARD = byBidDescending(

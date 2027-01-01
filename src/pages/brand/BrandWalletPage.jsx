@@ -155,7 +155,7 @@ export function BrandWalletPage() {
 
               <div className="bp-notice">
                 <ShieldCheck size={17} aria-hidden="true" />
-                <span>Demo top-up only — tokens credit directly to your MongoDB wallet with no real charge.</span>
+                <span>Live payment gateway integration is required for real-money top-ups; no card is charged yet.</span>
               </div>
 
               <button type="submit" className="bp-btn primary full" disabled={buying}>

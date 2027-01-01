@@ -15,7 +15,7 @@ export function CustomerEndingSoonPage() {
   const [selectedProduct, setSelectedProduct] = useState(null)
 
   const endingDrops = useMemo(
-    () => activeDrops.filter((p) => p.days > 0 && p.days <= 7).sort((a, b) => a.days - b.days),
+    () => activeDrops.filter((p) => !p.demo && p.days > 0 && p.days <= 7).sort((a, b) => a.days - b.days),
     [activeDrops]
   )
   const categories = useMemo(

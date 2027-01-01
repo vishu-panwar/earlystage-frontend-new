@@ -137,7 +137,7 @@ export function BrandListingsPage() {
                         </Link>
                       ) : (
                         <>
-                          {app.status === 'Pending' && backendStatus === 'connected' && (
+                          {import.meta.env.DEV && app.status === 'Pending' && backendStatus === 'connected' && (
                             <button
                               type="button"
                               className="bp-text-btn"

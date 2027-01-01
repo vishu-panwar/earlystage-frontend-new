@@ -325,7 +325,7 @@ export function CustomerCartPage() {
               >
                 Checkout {formatMoney(grandTotal)} <ArrowRight size={17} aria-hidden="true" />
               </button>
-              <p className="cp-fine">Demo checkout · Saved to MongoDB · No payment charged</p>
+              <p className="cp-fine">Direct brand order · Saved to MongoDB · 0% platform fee</p>
             </section>
 
             {!isPlusActive && (
@@ -351,7 +351,7 @@ export function CustomerCartPage() {
           <form onSubmit={handleCheckout}>
             <div className="cp-notice">
               <Info size={17} aria-hidden="true" />
-              <span>Demo checkout — orders save directly to MongoDB and appear inside each Brand’s Orders inbox. No payment is charged.</span>
+              <span>Direct brand checkout — orders save directly to MongoDB and appear inside each Brand’s Orders inbox. Pay the brand directly; EarlyStage charges 0% fee and collects no card payment here.</span>
             </div>
 
             <div className="cp-fields">
@@ -453,7 +453,7 @@ export function CustomerCartPage() {
                 Cancel
               </button>
               <button type="submit" className="cp-btn primary" disabled={submitting}>
-                {submitting ? 'Placing order…' : 'Place demo order'}
+                {submitting ? 'Placing order…' : 'Place order'}
               </button>
             </div>
           </form>

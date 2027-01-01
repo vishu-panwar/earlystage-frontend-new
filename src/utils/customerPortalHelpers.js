@@ -107,10 +107,8 @@ export function downloadOrderReceipt(order) {
       `Shipping: Rs.${Number(order.shippingFee || 0).toLocaleString('en-IN')}`,
       'EarlyStage Platform Fee: Rs.0 (0% Commission)',
       `Total: Rs.${Number(order.total || 0).toLocaleString('en-IN')}`,
-      `Payment: ${order.paymentMode || 'Demo Order'}`,
+      `Payment: ${order.paymentMode || 'Direct Brand Order'}`,
       `Status: ${order.status}`,
-      '',
-      'Demo order record — no payment was charged by EarlyStage.in.',
     ]
       .filter(Boolean)
       .join('\n')
@@ -133,10 +131,8 @@ export function downloadInvoiceReceipt(invoice, details) {
       `Subtotal: Rs.${Number(invoice.subtotal || 0).toLocaleString('en-IN')}`,
       Number(invoice.gstAmount) > 0 ? `GST (18% incl.): Rs.${Number(invoice.gstAmount).toLocaleString('en-IN')}` : '',
       `Total: Rs.${Number(invoice.total || 0).toLocaleString('en-IN')}`,
-      `Method: ${invoice.paymentMethodLabel || 'Demo method'}`,
+      `Method: ${invoice.paymentMethodLabel || 'Payment method'}`,
       `Status: ${invoice.status}`,
-      '',
-      'Demo billing receipt — no real money was charged.',
     ]
       .filter(Boolean)
       .join('\n')

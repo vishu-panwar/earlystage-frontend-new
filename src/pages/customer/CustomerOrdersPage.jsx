@@ -263,7 +263,7 @@ export function CustomerOrdersPage() {
           </div>
           <div className="cp-split">
             <span>Payment</span>
-            <strong>{selectedOrder.paymentMode || 'Demo Order'}</strong>
+            <strong>{selectedOrder.paymentMode || 'Direct Brand Order'}</strong>
           </div>
 
           {selectedOrder.shipping?.fullName && (

@@ -9,7 +9,7 @@ import { formatMoney } from '../utils/helpers'
 
 function BidEntryRow({ app, currentEntry, currentRank, isOpen, tokenBalance, onBid }) {
   const minBid = (currentEntry?.amount || 0) + 1
-  const [amount, setAmount] = useState(String(Math.max(minBid, 2600)))
+  const [amount, setAmount] = useState(String(Math.max(minBid, 100)))
   const [open, setOpen] = useState(false)
 
   const numericBid = Number(amount) || 0
@@ -94,9 +94,10 @@ function BidEntryRow({ app, currentEntry, currentRank, isOpen, tokenBalance, onB
 export function AuctionPage() {
   const { user } = useAuth()
   const { applications, now, windowInfo, currentStandings, placeBid } = useMarketplace()
-  const [estimate, setEstimate] = useState(1200)
+  const [estimate, setEstimate] = useState(100)
 
   const clock = formatClockParts(now)
+  const ownedIds = new Set(applications.map((a) => String(a.id)))
   const eligible = applications.filter((p) => p.status === 'Eligible' && !p.expires)
   const topBid = currentStandings[0]?.amount || 0
   const cutoffBid = currentStandings[AUCTION_SLOTS - 1]?.amount || 0
@@ -280,21 +281,29 @@ export function AuctionPage() {
           </div>
 
           <div className="bp-leader-list" role="region" aria-label="Top 20 bids">
-            {currentStandings.slice(0, AUCTION_SLOTS).map((b, idx) => {
-              const isMine = Boolean(b.id)
-              return (
-                <div key={`${b.id || b.brand}-${idx}`} className={`bp-board-row ${isMine ? 'ours' : ''}`}>
-                  <span className="bp-position">
-                    {idx === 0 ? <img src="/brand/crown.webp" alt="#1" /> : `#${idx + 1}`}
-                  </span>
-                  <strong>
-                    {b.brand}
-                    {isMine ? ' · You' : ''}
-                  </strong>
-                  <b>{formatMoney(b.amount)}</b>
-                </div>
-              )
-            })}
+            {currentStandings.length > 0 ? (
+              currentStandings.slice(0, AUCTION_SLOTS).map((b, idx) => {
+                const isMine = b.id && ownedIds.has(String(b.id))
+                return (
+                  <div key={`${b.id || b.brand}-${idx}`} className={`bp-board-row ${isMine ? 'ours' : ''}`}>
+                    <span className="bp-position">
+                      {idx === 0 ? <img src="/brand/crown.webp" alt="#1" /> : `#${idx + 1}`}
+                    </span>
+                    <strong>
+                      {b.brand}
+                      {isMine ? ' · You' : ''}
+                    </strong>
+                    <b>{formatMoney(b.amount)}</b>
+                  </div>
+                )
+              })
+            ) : (
+              <div className="bp-empty" style={{ padding: '32px 12px' }}>
+                <img src="/brand/gavel.webp" alt="" style={{ width: 64, height: 60 }} />
+                <h3>No bids yet today</h3>
+                <p>Real brand bids appear here live once the auction opens (9 AM – 4 PM IST).</p>
+              </div>
+            )}
           </div>
         </section>
       </div>

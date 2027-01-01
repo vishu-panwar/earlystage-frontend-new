@@ -98,7 +98,7 @@ export function BrandOrdersPage({ adminView = false }) {
           <div className="stat-card"><span>New orders</span><strong>{placedCount}</strong></div>
           <div className="stat-card"><span>In progress / shipped</span><strong>{activeCount}</strong></div>
           <div className="stat-card"><span>Delivered</span><strong>{deliveredCount}</strong></div>
-          <div className="stat-card"><span>Demo order value</span><strong className="mono-num">{formatMoney(revenue)}</strong></div>
+          <div className="stat-card"><span>Total order value</span><strong className="mono-num">{formatMoney(revenue)}</strong></div>
         </section>
 
         <div className="portal-filter-bar">

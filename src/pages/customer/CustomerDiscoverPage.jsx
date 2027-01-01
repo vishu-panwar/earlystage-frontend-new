@@ -16,9 +16,11 @@ export function CustomerDiscoverPage() {
   const [sort, setSort] = useState(SORT_OPTIONS[0])
   const [selectedProduct, setSelectedProduct] = useState(null)
 
+  const realDrops = useMemo(() => activeDrops.filter((p) => !p.demo), [activeDrops])
+
   const filtered = useMemo(
-    () => filterAndSortDrops(activeDrops, { query, category, sort }),
-    [activeDrops, query, category, sort]
+    () => filterAndSortDrops(realDrops, { query, category, sort }),
+    [realDrops, query, category, sort]
   )
 
   return (
@@ -26,7 +28,11 @@ export function CustomerDiscoverPage() {
       <div className="cp-page-head">
         <div>
           <h1>Discover drops</h1>
-          <p>Explore {activeDrops.length} handpicked emerging brands from across India.</p>
+          <p>
+            {realDrops.length > 0
+              ? `Explore ${realDrops.length} live emerging brand${realDrops.length === 1 ? '' : 's'} from across India.`
+              : 'Real live brand launches appear here as soon as they go live.'}
+          </p>
         </div>
         <Link to="/customer/cart" className="cp-btn">
           <ShoppingCart size={17} aria-hidden="true" />
@@ -85,18 +91,30 @@ export function CustomerDiscoverPage() {
             <span className="cp-empty-icon">
               <SearchX size={28} />
             </span>
-            <h3>No matching drops</h3>
-            <p>Try another brand name, city, or category.</p>
-            <button
-              type="button"
-              className="cp-btn"
-              onClick={() => {
-                setQuery('')
-                setCategory(CATEGORIES[0])
-              }}
-            >
-              Clear filters
-            </button>
+            {realDrops.length === 0 ? (
+              <>
+                <h3>No live drops yet</h3>
+                <p>Real emerging brands will appear here once approved launches go live.</p>
+                <Link to="/registry" className="cp-btn">
+                  Browse Brand Registry
+                </Link>
+              </>
+            ) : (
+              <>
+                <h3>No matching drops</h3>
+                <p>Try another brand name, city, or category.</p>
+                <button
+                  type="button"
+                  className="cp-btn"
+                  onClick={() => {
+                    setQuery('')
+                    setCategory(CATEGORIES[0])
+                  }}
+                >
+                  Clear filters
+                </button>
+              </>
+            )}
           </div>
         </div>
       )}

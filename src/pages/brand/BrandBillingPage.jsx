@@ -101,7 +101,7 @@ export function BrandBillingPage() {
     try {
       await billingApi.switchPlan({ portal: 'brand', planId, billingCycle: cycle })
       applyData(await billingApi.get('brand'))
-      showToast('Brand subscription updated (demo).', 'success')
+      showToast('Brand subscription updated.', 'success')
     } catch (err) {
       showToast(err.response?.data?.error || 'Could not update plan.', 'error')
     } finally {
@@ -200,7 +200,7 @@ export function BrandBillingPage() {
         <div className="bp-panel"><p>Active plan</p><h2>{profile?.planName || 'Starter'}</h2></div>
         <div className="bp-panel"><p>AutoPay</p><h2>{profile?.autopayEnabled ? 'On' : 'Off'}</h2></div>
         <div className="bp-panel"><p>Upcoming dues</p><h2>{formatMoney(profile?.autopayEnabled ? renew : 0)}</h2></div>
-        <div className="bp-panel"><p>Total billed · demo</p><h2>{formatMoney(spent)}</h2></div>
+        <div className="bp-panel"><p>Total billed</p><h2>{formatMoney(spent)}</h2></div>
       </div>
 
       <div className="bp-stack">
@@ -253,7 +253,7 @@ export function BrandBillingPage() {
             })}
           </div>
           <p style={{ fontSize: 13, marginTop: 14 }}>
-            Illustrative subscription prices include 18% GST. Demo billing creates no real charges.
+            Subscription prices include 18% GST. Online gateway billing activates when connected.
           </p>
         </section>
 
@@ -423,7 +423,7 @@ export function BrandBillingPage() {
       </div>
 
       {methodOpen && (
-        <BrandModal title="Add payment method (demo)" onClose={() => setMethodOpen(false)}>
+        <BrandModal title="Add payment method" onClose={() => setMethodOpen(false)}>
           <form onSubmit={handleAddMethod}>
             <div className="bp-notice"><Info size={16} /><span>Only masked UPI handles &amp; card last-4 digits are stored.</span></div>
             <label className="bp-field">

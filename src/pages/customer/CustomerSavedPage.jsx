@@ -15,7 +15,7 @@ export function CustomerSavedPage() {
   const [selectedProduct, setSelectedProduct] = useState(null)
 
   const savedDrops = useMemo(
-    () => activeDrops.filter((p) => isSaved(p.id)),
+    () => activeDrops.filter((p) => !p.demo && isSaved(p.id)),
     [activeDrops, isSaved]
   )
   const categories = useMemo(

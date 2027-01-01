@@ -8,6 +8,7 @@ import { formatDateIN, getChipTone, resolveDropImage } from '../../utils/custome
 
 export function CustomerRequestsPage() {
   const { interests, activeDrops, findProduct, submitInterest } = useMarketplace()
+  const realDrops = activeDrops.filter((p) => !p.demo)
   const [stageFilter, setStageFilter] = useState('All')
   const [selectedReq, setSelectedReq] = useState(null)
   const [newOpen, setNewOpen] = useState(false)
@@ -21,7 +22,7 @@ export function CustomerRequestsPage() {
 
   const handleNewRequest = async (e) => {
     e.preventDefault()
-    const targetId = brandId || activeDrops[0]?.id
+    const targetId = brandId || realDrops[0]?.id
     if (!targetId || message.trim().length < 3) return
     setSubmitting(true)
     const ok = await submitInterest(targetId, message.trim())
@@ -43,9 +44,9 @@ export function CustomerRequestsPage() {
         <button
           type="button"
           className="cp-btn primary"
-          disabled={activeDrops.length === 0}
+          disabled={realDrops.length === 0}
           onClick={() => {
-            setBrandId(activeDrops[0]?.id || '')
+            setBrandId(realDrops[0]?.id || '')
             setMessage('')
             setNewOpen(true)
           }}
@@ -191,7 +192,7 @@ export function CustomerRequestsPage() {
                 value={brandId}
                 onChange={(e) => setBrandId(e.target.value)}
               >
-                {activeDrops.map((p) => (
+                {realDrops.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.brand} — {p.title}
                   </option>
