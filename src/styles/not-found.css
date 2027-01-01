@@ -1,0 +1,211 @@
+@font-face {
+  font-family: lostDM;
+  src: url('/about/about-2.woff2') format('woff2');
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+.es-lost {
+  --ls-blue: #215def;
+  --ls-ink: #121419;
+  --ls-tomato: #ff4339;
+  --ls-grey: #595f6b;
+  font-family: lostDM, var(--font-sans, sans-serif);
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: calc(100svh - 320px);
+  padding: clamp(52px, 5.15vw, 82px) 0 clamp(66px, 6vw, 100px);
+}
+
+.es-lost *,
+.es-lost *::before,
+.es-lost *::after {
+  box-sizing: border-box;
+}
+
+.es-lost .lost-picture {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 1024px);
+}
+
+.es-lost .lost-art {
+  width: min(52%, 535px);
+  height: auto;
+  position: relative;
+  display: block;
+}
+
+.es-lost .lost-route {
+  position: absolute;
+  width: 100%;
+  height: auto;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.es-lost h1 {
+  font-weight: 825;
+  font-size: clamp(46px, 4.1vw, 60px);
+  letter-spacing: -0.035em;
+  word-spacing: 0.035em;
+  line-height: 1.1;
+  margin: 34px 0 21px;
+  color: var(--ls-ink);
+}
+
+.es-lost .lost-phrase {
+  white-space: nowrap;
+}
+
+.es-lost .lost-blue {
+  color: var(--ls-blue);
+}
+
+.es-lost .lost-stop {
+  color: var(--ls-tomato);
+}
+
+.es-lost .lost-swipe {
+  position: relative;
+  display: inline-block;
+  z-index: 0;
+}
+
+.es-lost .lost-swipe > svg {
+  position: absolute;
+  top: 95%;
+  width: 111%;
+  height: 0.26em;
+  left: -6%;
+  z-index: -1;
+  transform: rotate(-1deg);
+  pointer-events: none;
+}
+
+.es-lost > p {
+  color: var(--ls-grey);
+  font-size: 19px;
+  line-height: 1.48;
+  font-weight: 455;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  max-width: 680px;
+  margin: 0;
+}
+
+.es-lost .lost-actions {
+  margin-top: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.es-lost .lost-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 53px;
+  gap: 11px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-size: 17px;
+  font-weight: 685;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.es-lost .lost-btn-primary {
+  background: var(--ls-blue);
+  color: #fff;
+  box-shadow: 0 2px 4px #152c5e14, inset 0 1px 0 #ffffff26;
+}
+
+.es-lost .lost-btn-map {
+  background: #fff;
+  color: var(--ls-ink);
+  border: 1px solid #dedfdc;
+  box-shadow: 0 2px 3px #15234305;
+}
+
+.es-lost .lost-btn-map svg {
+  color: var(--ls-blue);
+}
+
+@media (hover: hover) {
+  .es-lost .lost-btn:hover {
+    transform: translateY(-2px);
+  }
+  .es-lost .lost-btn-map:hover {
+    border-color: #b7ceff;
+    color: #174ecb;
+    background: #f4f8ff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .es-lost .lost-btn,
+  .es-lost .lost-btn:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+@media (max-width: 1120px) {
+  .es-lost { padding: 62px 0 74px; }
+  .es-lost h1 { margin: 32px 0 19px; }
+  .es-lost > p { font-size: 18px; }
+}
+
+@media (max-width: 860px) {
+  .es-lost .lost-picture { width: 100%; }
+  .es-lost .lost-art { width: 59%; }
+  .es-lost h1 { font-size: clamp(38px, 5.9vw, 46px); margin: 32px 0 17px; }
+  .es-lost > p { font-size: 17px; }
+  .es-lost .lost-btn { padding: 0 21px; min-height: 50px; font-size: 16px; }
+}
+
+@media (max-width: 640px) {
+  .es-lost { padding: 59px 0 66px; }
+  .es-lost .lost-art { width: min(95%, 380px); }
+  .es-lost .lost-route { display: none; }
+  .es-lost h1 {
+    font-size: clamp(35px, 9.8vw, 46px);
+    line-height: 1.07;
+    margin: 30px 0 20px;
+    max-width: 12em;
+    text-wrap: balance;
+  }
+  .es-lost .lost-phrase { display: block; }
+  .es-lost > p { font-size: 16px; max-width: 340px; }
+  .es-lost .lost-actions { margin-top: 25px; gap: 11px; }
+  .es-lost .lost-btn { font-size: 15px; min-height: 47px; gap: 8px; padding-inline: 18px; }
+  .es-lost .lost-btn svg { width: 19px; height: 19px; }
+}
+
+@media (max-width: 470px) {
+  .es-lost .lost-art { width: 94%; }
+  .es-lost { padding: 54px 0 58px; }
+  .es-lost .lost-actions { flex-direction: column; width: min(100%, 264px); }
+  .es-lost .lost-btn { width: 100%; font-size: 16px; min-height: 48px; }
+  .es-lost > p { font-size: 16px; max-width: 300px; }
+}
+
+@media (max-width: 360px) {
+  .es-lost { padding: 40px 0 48px; }
+  .es-lost h1 { font-size: 34px; }
+  .es-lost .lost-btn { font-size: 15px; }
+  .es-lost > p { font-size: 15px; }
+}

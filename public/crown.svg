@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 48">
+ <defs>
+  <linearGradient id="metal">
+   <stop stop-color="#873d00"/><stop offset=".13" stop-color="#ffc542"/>
+   <stop offset=".24" stop-color="#fff6b1"/><stop offset=".39" stop-color="#cd7408"/>
+   <stop offset=".55" stop-color="#ffdb57"/><stop offset=".7" stop-color="#fff39d"/>
+   <stop offset=".89" stop-color="#bf6509"/><stop offset="1" stop-color="#ffcf48"/>
+  </linearGradient>
+  <radialGradient id="jewel" cx=".35" cy=".25" r=".75">
+   <stop stop-color="white"/><stop offset=".36" stop-color="#ffdb57"/><stop offset="1" stop-color="#994808"/>
+  </radialGradient>
+  </defs>
+   <g stroke="#b66b0d" stroke-width=".8" stroke-linejoin="round">
+    <path fill="#b35904" d="M12 33 21 9 36 28 58 9 68 33Z"/>
+    <path fill="url(#metal)" d="M12 40 4 13Q29 40 40 4Q51 40 76 13L68 40Z"/>
+    <path fill="#fcda60" d="M12 38Q40 31 68 38L67 45Q40 40 13 45Z"/>
+    <path fill="url(#metal)" d="M12 36Q40 30 68 36L68 41Q40 36 12 41Z"/>
+    <g fill="url(#jewel)">
+     <circle cx="4" cy="13" r="3"/><circle cx="21" cy="9" r="3"/>
+     <circle cx="40" cy="5" r="4"/><circle cx="58" cy="9" r="3"/><circle cx="76" cy="13" r="3"/>
+     <path d="m40 17 4 7-4 6-4-6Z"/><circle cx="18" cy="29" r="2.4"/><circle cx="62" cy="29" r="2.4"/>
+    </g>
+   </g>
+  </svg>
