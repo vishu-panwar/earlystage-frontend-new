@@ -234,7 +234,7 @@ export function BrandPortalLayout() {
       <aside className="bp-sidebar" aria-label="Brand portal navigation">
         <div className="bp-logo-row">
           <Link to="/brand" className="bp-logo" onClick={() => setMenuOpen(false)}>
-            <img src="/customer/logo.svg" alt="" width="23" height="32" />
+            <img src="/logo.png" alt="EarlyStage.in" width="21" height="32" />
             <span>
               EarlyStage<b>.in</b>
             </span>
@@ -322,7 +322,7 @@ export function BrandPortalLayout() {
               <Menu size={20} />
             </button>
             <Link to="/brand" className="bp-logo">
-              <img src="/customer/logo.svg" alt="" width="20" height="28" />
+              <img src="/logo.png" alt="EarlyStage.in" width="18" height="28" />
               <span>
                 EarlyStage<b>.in</b>
               </span>

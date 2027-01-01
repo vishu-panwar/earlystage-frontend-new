@@ -252,7 +252,7 @@ export function CustomerPortalLayout() {
       <aside className="cp-sidebar" aria-label="Customer portal navigation">
         <div className="cp-logo-row">
           <Link to="/customer" className="cp-logo" onClick={() => setMenuOpen(false)}>
-            <img src="/customer/logo.svg" alt="" width="23" height="32" />
+            <img src="/logo.png" alt="EarlyStage.in" width="21" height="32" />
             <span>
               EarlyStage<b>.in</b>
             </span>
@@ -356,7 +356,7 @@ export function CustomerPortalLayout() {
               <Menu size={20} />
             </button>
             <Link to="/customer" className="cp-logo">
-              <img src="/customer/logo.svg" alt="" width="20" height="28" />
+              <img src="/logo.png" alt="EarlyStage.in" width="18" height="28" />
               <span>
                 EarlyStage<b>.in</b>
               </span>

@@ -10,7 +10,7 @@ export function Footer() {
       <div className="wrap footer-grid">
         <div className="footer-brand-col">
           <Link to="/" className="brand-mark" style={{ fontSize: 22 }}>
-            <img src="/logo.svg" alt="" width="20" height="30" />
+            <img src="/logo.png" alt="EarlyStage.in" width="19" height="30" />
             <span>
               EarlyStage<em>.in</em>
             </span>

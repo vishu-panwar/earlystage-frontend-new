@@ -151,7 +151,7 @@ export function PortalLayout({ portalRole = 'brand' }) {
       <aside className={`portal-sidebar ${sidebarOpen ? 'open' : ''}`}>
         <div className="portal-brand">
           <Link to="/" className="portal-brand-link" onClick={() => setSidebarOpen(false)}>
-            <img src="/logo.svg" alt="" width="20" height="30" />
+            <img src="/logo.png" alt="EarlyStage.in" width="19" height="30" />
             <span>
               EarlyStage<em>.in</em>
             </span>

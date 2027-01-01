@@ -98,7 +98,7 @@ export function Header() {
           aria-label="EarlyStage.in home"
           onClick={closeMenus}
         >
-          <img src="/logo.svg" alt="" width="24" height="36" />
+          <img src="/logo.png" alt="EarlyStage.in" width="23" height="36" />
           <span>
             EarlyStage<em>.in</em>
           </span>
