@@ -254,12 +254,15 @@ export function BrandSettingsPage() {
               const isMobile = item.deviceType === 'Mobile' || item.deviceType === 'Tablet'
               const Icon = isMobile ? Smartphone : Laptop
               return (
-                <div key={`${item.loggedAt}-${idx}`} className="bp-line-row">
+                <div key={`${item.loggedAt}-${idx}`} className="bp-line-row" style={{ alignItems: 'flex-start' }}>
                   <span className="bp-glyph"><Icon size={18} aria-hidden="true" /></span>
                   <span className="bp-rowtext">
-                    <strong>{item.deviceLabel || 'Unknown device'} · {item.method || 'Login'}</strong>
-                    <small>
-                      {item.location || 'Unknown'} · IP {item.ip || 'Unknown'}
+                    <strong style={{ whiteSpace: 'normal', overflow: 'visible', overflowWrap: 'anywhere' }}>
+                      {item.deviceLabel || 'Unknown device'} · {item.method || 'Login'}
+                    </strong>
+                    <small style={{ whiteSpace: 'normal', overflow: 'visible', overflowWrap: 'anywhere', lineHeight: 1.45 }}>
+                      {item.location || 'Approximate location unavailable'}
+                      {item.ip ? ` · IP ${item.ip}` : ''}
                       <br />
                       {item.loggedAt ? `${formatDateIN(item.loggedAt, true)} · ${formatTimeIST(item.loggedAt)}` : ''}
                     </small>

@@ -306,16 +306,17 @@ export function CustomerSettingsPage() {
                   const isMobile = item.deviceType === 'Mobile' || item.deviceType === 'Tablet'
                   const Icon = isMobile ? Smartphone : Laptop
                   return (
-                    <div key={`${item.loggedAt}-${idx}`} className="cp-line-row">
+                    <div key={`${item.loggedAt}-${idx}`} className="cp-line-row" style={{ alignItems: 'flex-start' }}>
                       <span className="cp-glyph">
                         <Icon size={19} aria-hidden="true" />
                       </span>
                       <span className="cp-rowtext">
-                        <strong>
+                        <strong style={{ whiteSpace: 'normal', overflow: 'visible', overflowWrap: 'anywhere' }}>
                           {item.deviceLabel || 'Unknown device'} · {item.method || 'Login'}
                         </strong>
-                        <small>
-                          {item.location || 'Unknown'} · IP {item.ip || 'Unknown'}
+                        <small style={{ whiteSpace: 'normal', overflow: 'visible', overflowWrap: 'anywhere', lineHeight: 1.45 }}>
+                          {item.location || 'Approximate location unavailable'}
+                          {item.ip ? ` · IP ${item.ip}` : ''}
                           <br />
                           {item.loggedAt
                             ? `${formatDateIN(item.loggedAt, true)} · ${formatTimeIST(item.loggedAt)}`
