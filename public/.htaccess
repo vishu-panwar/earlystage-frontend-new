@@ -1,0 +1,48 @@
+Options -MultiViews -Indexes
+RewriteEngine On
+
+# Block hidden dotfiles (.env, .git, etc.)
+<FilesMatch "^\.">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# Force HTTPS on Hostinger
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Security headers
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  Header always set X-Permitted-Cross-Domain-Policies "none"
+</IfModule>
+
+# Cache hashed Vite assets immutably; keep index.html fresh
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "\.(webp|png|jpg|jpeg|svg|woff2|ico)$">
+    Header set Cache-Control "public, max-age=604800, stale-while-revalidate=2592000"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_headers.c>
+  SetEnvIf Request_URI "^/assets/" IS_ASSET=1
+  Header set Cache-Control "public, max-age=31536000, immutable" env=IS_ASSET
+</IfModule>
+
+# SPA fallback for React Router routes (/login, /brand, /privacy, /terms, etc.)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ /index.html [L]

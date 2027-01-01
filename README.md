@@ -1,26 +1,23 @@
-# earlystage-frontend-new
+# EarlyStage.in — Frontend (Hostinger Static / SPA)
 
-Production-ready React 19 + Vite 8 frontend for **EarlyStage.in**, configured for **Vercel SPA hosting** (`vercel.json` with SPA rewrites and HTTP security headers).
+React 19 + Vite 8 storefront and portals for **EarlyStage.in**.
 
-## Vercel Environment Variables
-Add these in **Project Settings → Environment Variables** before deploying:
+## Build for Hostinger (`public_html`)
+1. Confirm `.env` contains your production API URL (never commit `.env`):
+   ```env
+   VITE_API_URL=https://backend.earlystage.in/api
+   VITE_GOOGLE_CLIENT_ID=<your-google-client-id>
+   ```
+2. Install dependencies and build:
+   ```bash
+   npm ci
+   npm run build
+   ```
+3. Upload the **contents** of `dist/` (including `.htaccess`, which is copied automatically from `public/.htaccess`) into your domain's `public_html/` folder on Hostinger (File Manager or FTP/SFTP).
 
-| Variable | Example / Notes |
-| --- | --- |
-| `VITE_API_URL` | `https://earlystage-backend-new.vercel.app/api` |
-| `VITE_GOOGLE_CLIENT_ID` | Optional (only if using GIS button fallback) |
-
-> After setting `VITE_API_URL`, trigger a **Redeploy** on Vercel so Vite bakes the production API URL into the bundle.
-
-## Local Development
-```bash
-cp .env.example .env
-npm install
-npm run dev
-```
-
-## Build & Lint
-```bash
-npm run lint
-npm run build
-```
+## What `public/.htaccess` handles
+- Forces HTTPS on Hostinger
+- Blocks direct access to dotfiles (`.env`, `.git`, etc.)
+- Sets security headers (`HSTS`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`)
+- Caches hashed `/assets/*` bundles immutably while keeping `index.html` fresh
+- SPA fallback rewrite so direct loads of `/login`, `/brand`, `/customer`, `/admin`, `/privacy`, `/terms` never 404

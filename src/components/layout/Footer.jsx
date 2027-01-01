@@ -92,6 +92,11 @@ export function Footer() {
               <Database size={12} color="var(--green)" aria-hidden="true" />
               MongoDB connected
             </>
+          ) : backendStatus === 'checking' ? (
+            <>
+              <Database size={12} color="var(--blue)" aria-hidden="true" />
+              Connecting…
+            </>
           ) : (
             <>
               <HardDrive size={12} color="var(--blue)" aria-hidden="true" />
