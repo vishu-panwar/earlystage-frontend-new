@@ -283,17 +283,14 @@ export function BrandPortalLayout() {
 
         <div className="bp-sidebar-bottom">
           <div className="bp-side-foot">
-            <button
-              type="button"
-              className="bp-nav-item"
-              onClick={() => {
-                setMenuOpen(false)
-                setModal('help')
-              }}
+            <NavLink
+              to="/brand/help"
+              className={({ isActive }) => `bp-nav-item ${isActive ? 'active' : ''}`}
+              onClick={() => setMenuOpen(false)}
             >
               <CircleHelp size={19} strokeWidth={1.85} />
               <span>Help centre</span>
-            </button>
+            </NavLink>
             <button type="button" className="bp-nav-item" onClick={handleLogout}>
               <LogOut size={19} strokeWidth={1.85} />
               <span>Sign out</span>
@@ -559,7 +556,14 @@ export function BrandPortalLayout() {
           )}
 
           <hr className="bp-hr" />
-          <button type="button" className="bp-nav-item" onClick={() => setModal('help')}>
+          <button
+            type="button"
+            className="bp-nav-item"
+            onClick={() => {
+              setModal(null)
+              navigate('/brand/help')
+            }}
+          >
             <CircleHelp size={19} strokeWidth={1.85} />
             <span>Help centre</span>
           </button>
@@ -567,36 +571,6 @@ export function BrandPortalLayout() {
             <LogOut size={19} strokeWidth={1.85} />
             <span>Sign out</span>
           </button>
-        </BrandModal>
-      )}
-
-      {modal === 'help' && (
-        <BrandModal title="Help centre" onClose={() => setModal(null)}>
-          <div className="bp-faq">
-            {[
-              [
-                'How does the daily auction work?',
-                'Every day from 9 AM to 4 PM IST, the top 20 distinct brands win a 60-day live showcase slot. Earlier bids win ties.',
-              ],
-              [
-                'How do bidding tokens work?',
-                '₹1 = 1 token. Raising a bid locks only the additional difference. Top 20 winners consume their locked tokens; outside Top 20 auto-release.',
-              ],
-              [
-                'Does EarlyStage charge commission on product orders?',
-                'No — EarlyStage charges ₹0 (0% commission). Connect your own Razorpay/UPI link and India Post/Shiprocket courier API in Brand Profile.',
-              ],
-              [
-                'How does my Brand Page differ from a 60-day drop?',
-                'Your Brand Page (/brands/slug) is permanent inside the Brand Registry and stays live even after a 60-day drop graduates.',
-              ],
-            ].map(([q, a]) => (
-              <details key={q}>
-                <summary>{q}</summary>
-                <p>{a}</p>
-              </details>
-            ))}
-          </div>
         </BrandModal>
       )}
 

@@ -1,6 +1,7 @@
 import api from './axios'
 
 export const supportApi = {
+  myTickets: () => api.get('/support/mine').then((r) => r.data),
   create: (payload) => api.post('/support', payload).then((r) => r.data),
   lookup: (id, email) => api.post('/support/lookup', { id, email }).then((r) => r.data),
   reply: (id, email, message) => api.post('/support/reply', { id, email, message }).then((r) => r.data),

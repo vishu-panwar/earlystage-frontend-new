@@ -51,6 +51,7 @@ import { NotFoundPage } from '../pages/NotFoundPage'
 import { PrivacyPage } from '../pages/PrivacyPage'
 import { ProductDetailPage } from '../pages/ProductDetailPage'
 import { ServicesPage } from '../pages/ServicesPage'
+import { PortalHelpCentrePage } from '../pages/shared/PortalHelpCentrePage'
 import { PortalServiceRequestsPage } from '../pages/shared/PortalServiceRequestsPage'
 import { PortalServicesPage } from '../pages/shared/PortalServicesPage'
 import { SignupPage } from '../pages/SignupPage'
@@ -90,6 +91,7 @@ export function AppRoutes() {
         <Route path="service-requests" element={<PortalServiceRequestsPage />} />
         <Route path="profile" element={<BrandBusinessProfilePage />} />
         <Route path="billing" element={<BrandBillingPage />} />
+        <Route path="help" element={<PortalHelpCentrePage portal="brand" />} />
         <Route path="settings" element={<BrandSettingsPage />} />
       </Route>
 
@@ -112,6 +114,7 @@ export function AppRoutes() {
         <Route path="services" element={<Navigate to="/customer/discover" replace />} />
         <Route path="service-requests" element={<Navigate to="/customer/orders" replace />} />
         <Route path="billing" element={<CustomerBillingPage />} />
+        <Route path="help" element={<PortalHelpCentrePage portal="customer" />} />
         <Route path="settings" element={<CustomerSettingsPage />} />
       </Route>
 

@@ -316,17 +316,14 @@ export function CustomerPortalLayout() {
           </button>
 
           <div className="cp-side-foot">
-            <button
-              type="button"
-              className="cp-nav-item"
-              onClick={() => {
-                setMenuOpen(false)
-                setModal('help')
-              }}
+            <NavLink
+              to="/customer/help"
+              className={({ isActive }) => `cp-nav-item ${isActive ? 'active' : ''}`}
+              onClick={() => setMenuOpen(false)}
             >
               <CircleHelp size={19} strokeWidth={1.85} aria-hidden="true" />
               <span>Help centre</span>
-            </button>
+            </NavLink>
             <button type="button" className="cp-nav-item" onClick={handleLogout}>
               <LogOut size={19} strokeWidth={1.85} aria-hidden="true" />
               <span>Sign out</span>
@@ -599,7 +596,14 @@ export function CustomerPortalLayout() {
 
           <hr className="cp-hr" />
 
-          <button type="button" className="cp-nav-item" onClick={() => setModal('help')}>
+          <button
+            type="button"
+            className="cp-nav-item"
+            onClick={() => {
+              setModal(null)
+              navigate('/customer/help')
+            }}
+          >
             <CircleHelp size={19} strokeWidth={1.85} />
             <span>Help centre</span>
           </button>
@@ -607,40 +611,6 @@ export function CustomerPortalLayout() {
             <LogOut size={19} strokeWidth={1.85} />
             <span>Sign out</span>
           </button>
-        </CustomerModal>
-      )}
-
-      {modal === 'help' && (
-        <CustomerModal title="Help centre" onClose={() => setModal(null)}>
-          <div className="cp-faq">
-            {[
-              [
-                'When can I discover drops?',
-                'The daily showcase auction runs from 9 AM to 4 PM IST. Winning brands remain live for a 60-day shopping window.',
-              ],
-              [
-                'How do I contact a founder?',
-                'Open any drop card and choose “I’m interested”. You can track your inquiry live in My Requests.',
-              ],
-              [
-                'Are there any EarlyStage marketplace fees?',
-                'No — EarlyStage charges ₹0 (0% commission) on direct-to-brand orders. Brands connect their own payment links and courier rules.',
-              ],
-              [
-                'Where can I track my order?',
-                'Open My Orders and select Track order to view status history, courier details, and downloadable receipts.',
-              ],
-              [
-                'How is my personal data protected?',
-                'Visit Settings → Privacy to export your personal data or raise a request under India’s DPDP Act, 2023.',
-              ],
-            ].map(([q, a]) => (
-              <details key={q}>
-                <summary>{q}</summary>
-                <p>{a}</p>
-              </details>
-            ))}
-          </div>
         </CustomerModal>
       )}
 
