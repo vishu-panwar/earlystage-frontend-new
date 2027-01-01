@@ -1,7 +1,11 @@
 Options -MultiViews -Indexes
+DirectorySlash Off
 RewriteEngine On
 
-# Block hidden dotfiles (.env, .git, etc.)
+# Block hidden dotfiles (.env, .git, etc.) except .well-known (SSL renewal)
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteRule (^|/)\. - [F,L]
+
 <FilesMatch "^\.">
   <IfModule mod_authz_core.c>
     Require all denied
@@ -42,7 +46,11 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
   Header set Cache-Control "public, max-age=31536000, immutable" env=IS_ASSET
 </IfModule>
 
-# SPA fallback for React Router routes (/login, /brand, /privacy, /terms, etc.)
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
+# Serve real files directly (images, JS, CSS, fonts, etc.)
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [L]
+
+# SPA fallback for React Router routes — intentionally omits !-d so asset folders
+# matching route names (/brand, /customer, /services, /about, /contact, /course, /registry)
+# serve index.html instead of triggering 301 -> 403 Forbidden.
 RewriteRule ^ /index.html [L]
