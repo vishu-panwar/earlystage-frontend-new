@@ -1,4 +1,4 @@
-import { Database, HardDrive, Share2 } from 'lucide-react'
+import { Share2, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useMarketplace } from '../../hooks/useMarketplace'
 
@@ -87,20 +87,15 @@ export function Footer() {
           © 2027 EarlyStage.in · Operated by Gharbazaar Private Limited.
         </span>
         <span className="mode-pill">
-          {backendStatus === 'connected' ? (
+          {import.meta.env.DEV && backendStatus === 'local' ? (
             <>
-              <Database size={12} color="var(--green)" aria-hidden="true" />
-              MongoDB connected
-            </>
-          ) : backendStatus === 'checking' ? (
-            <>
-              <Database size={12} color="var(--blue)" aria-hidden="true" />
-              Connecting…
+              <ShieldCheck size={13} color="var(--amber-ink)" aria-hidden="true" />
+              Dev offline preview
             </>
           ) : (
             <>
-              <HardDrive size={12} color="var(--blue)" aria-hidden="true" />
-              Local demo mode
+              <ShieldCheck size={13} color="var(--green)" aria-hidden="true" />
+              0% Commission · Made in India
             </>
           )}
         </span>

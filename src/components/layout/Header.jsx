@@ -118,159 +118,161 @@ export function Header() {
         </nav>
 
         <div className="nav-actions">
-          {(!user || user.role === 'customer' || user.role === 'admin') && (
-            <>
-              <NavLink
-                to={user ? '/customer/saved' : '/login?next=/customer/saved'}
-                aria-label={`Saved brands (${savedCount})`}
-                className={({ isActive }) =>
-                  `saved-link ${isActive ? 'active' : ''}`
-                }
-                onClick={closeMenus}
-              >
-                <Heart
-                  size={18}
-                  strokeWidth={2}
-                  fill={location.pathname.endsWith('/saved') ? 'currentColor' : 'none'}
-                />
-                {savedCount > 0 && (
-                  <span className="saved-count-pill">{savedCount}</span>
-                )}
-              </NavLink>
-              <NavLink
-                to={user ? '/customer/cart' : '/login?next=/customer/cart'}
-                aria-label={`Cart (${cartCount})`}
-                className={({ isActive }) =>
-                  `saved-link ${isActive ? 'active' : ''}`
-                }
-                onClick={closeMenus}
-              >
-                <ShoppingCart size={18} strokeWidth={2} aria-hidden="true" />
-                {cartCount > 0 && (
-                  <span className="saved-count-pill">{cartCount}</span>
-                )}
-              </NavLink>
-            </>
-          )}
-
-          {!user ? (
-            <>
-              <Link to="/login" className="btn btn-ghost btn-sm" onClick={closeMenus}>
-                Log in
-              </Link>
-              <Link to="/signup" className="btn btn-sm" onClick={closeMenus}>
-                Sign up
-              </Link>
-            </>
-          ) : (
-            <>
-              {(user.role === 'brand' || user.role === 'admin') && (
-                <Link to={portalHome} className="btn btn-sm" onClick={closeMenus}>
-                  <LayoutDashboard size={15} strokeWidth={2.2} aria-hidden="true" />
-                  <span className="nav-cta-label">Dashboard</span>
-                </Link>
-              )}
-
-              <div className="user-menu" ref={userMenuRef}>
-                <button
-                  type="button"
-                  className="user-chip"
-                  aria-haspopup="menu"
-                  aria-expanded={userMenuOpen}
-                  onClick={() => setUserMenuOpen((v) => !v)}
+          <div className="desktop-actions">
+            {(!user || user.role === 'customer' || user.role === 'admin') && (
+              <>
+                <NavLink
+                  to={user ? '/customer/saved' : '/login?next=/customer/saved'}
+                  aria-label={`Saved brands (${savedCount})`}
+                  className={({ isActive }) =>
+                    `saved-link ${isActive ? 'active' : ''}`
+                  }
+                  onClick={closeMenus}
                 >
-                  <span className={`user-avatar ${user.role || ''}`}>
-                    {user.avatar ? (
-                      <img src={user.avatar} alt="" referrerPolicy="no-referrer" />
-                    ) : (
-                      (user.name || 'U').charAt(0).toUpperCase()
-                    )}
-                  </span>
-                  <span className="user-chip-name">
-                    {(user.name || 'Account').split(' ')[0]}
-                  </span>
-                  <ChevronDown size={14} className="user-chip-name" aria-hidden="true" />
-                </button>
+                  <Heart
+                    size={18}
+                    strokeWidth={2}
+                    fill={location.pathname.endsWith('/saved') ? 'currentColor' : 'none'}
+                  />
+                  {savedCount > 0 && (
+                    <span className="saved-count-pill">{savedCount}</span>
+                  )}
+                </NavLink>
+                <NavLink
+                  to={user ? '/customer/cart' : '/login?next=/customer/cart'}
+                  aria-label={`Cart (${cartCount})`}
+                  className={({ isActive }) =>
+                    `saved-link ${isActive ? 'active' : ''}`
+                  }
+                  onClick={closeMenus}
+                >
+                  <ShoppingCart size={18} strokeWidth={2} aria-hidden="true" />
+                  {cartCount > 0 && (
+                    <span className="saved-count-pill">{cartCount}</span>
+                  )}
+                </NavLink>
+              </>
+            )}
 
-                {userMenuOpen && (
-                  <div className="user-dropdown" role="menu">
-                    <div className="user-dropdown-head">
-                      <strong>{user.name}</strong>
-                      <span>{user.email}</span>
-                      <span
-                        className={`badge ${user.role === 'customer' ? 'badge-green' : user.role === 'admin' ? 'badge-amber' : ''}`}
-                        style={{ marginTop: 8, display: 'inline-flex', width: 'fit-content' }}
-                      >
-                        {user.role === 'brand' ? (
-                          <Store size={11} aria-hidden="true" />
-                        ) : user.role === 'customer' ? (
-                          <ShoppingBag size={11} aria-hidden="true" />
-                        ) : (
-                          <Crown size={11} aria-hidden="true" />
-                        )}
-                        {roleLabel} portal
-                      </span>
-                    </div>
+            {!user ? (
+              <>
+                <Link to="/login" className="btn btn-ghost btn-sm" onClick={closeMenus}>
+                  Log in
+                </Link>
+                <Link to="/signup" className="btn btn-sm" onClick={closeMenus}>
+                  Sign up
+                </Link>
+              </>
+            ) : (
+              <>
+                {(user.role === 'brand' || user.role === 'admin') && (
+                  <Link to={portalHome} className="btn btn-sm" onClick={closeMenus}>
+                    <LayoutDashboard size={15} strokeWidth={2.2} aria-hidden="true" />
+                    <span className="nav-cta-label">Dashboard</span>
+                  </Link>
+                )}
 
-                    <Link
-                      to={portalHome}
-                      className="user-dropdown-item"
-                      role="menuitem"
-                      onClick={closeMenus}
-                    >
-                      <LayoutDashboard size={16} aria-hidden="true" />
-                      Open {roleLabel} Dashboard
-                    </Link>
+                <div className="user-menu" ref={userMenuRef}>
+                  <button
+                    type="button"
+                    className="user-chip"
+                    aria-haspopup="menu"
+                    aria-expanded={userMenuOpen}
+                    onClick={() => setUserMenuOpen((v) => !v)}
+                  >
+                    <span className={`user-avatar ${user.role || ''}`}>
+                      {user.avatar ? (
+                        <img src={user.avatar} alt="" referrerPolicy="no-referrer" />
+                      ) : (
+                        (user.name || 'U').charAt(0).toUpperCase()
+                      )}
+                    </span>
+                    <span className="user-chip-name">
+                      {(user.name || 'Account').split(' ')[0]}
+                    </span>
+                    <ChevronDown size={14} className="user-chip-name" aria-hidden="true" />
+                  </button>
 
-                    {(user.role === 'brand' || user.role === 'admin') && (
-                      <>
-                        <Link
-                          to="/brand/launch"
-                          className="user-dropdown-item"
-                          role="menuitem"
-                          onClick={closeMenus}
+                  {userMenuOpen && (
+                    <div className="user-dropdown" role="menu">
+                      <div className="user-dropdown-head">
+                        <strong>{user.name}</strong>
+                        <span>{user.email}</span>
+                        <span
+                          className={`badge ${user.role === 'customer' ? 'badge-green' : user.role === 'admin' ? 'badge-amber' : ''}`}
+                          style={{ marginTop: 8, display: 'inline-flex', width: 'fit-content' }}
                         >
-                          <Plus size={16} aria-hidden="true" />
-                          Launch product
-                        </Link>
-                        <Link
-                          to="/brand/auction"
-                          className="user-dropdown-item"
-                          role="menuitem"
-                          onClick={closeMenus}
-                        >
-                          <Crown size={16} aria-hidden="true" />
-                          Auction console
-                        </Link>
-                      </>
-                    )}
+                          {user.role === 'brand' ? (
+                            <Store size={11} aria-hidden="true" />
+                          ) : user.role === 'customer' ? (
+                            <ShoppingBag size={11} aria-hidden="true" />
+                          ) : (
+                            <Crown size={11} aria-hidden="true" />
+                          )}
+                          {roleLabel} portal
+                        </span>
+                      </div>
 
-                    {(user.role === 'customer' || user.role === 'admin') && (
                       <Link
-                        to="/customer/saved"
+                        to={portalHome}
                         className="user-dropdown-item"
                         role="menuitem"
                         onClick={closeMenus}
                       >
-                        <Heart size={16} aria-hidden="true" />
-                        Saved brands ({savedCount})
+                        <LayoutDashboard size={16} aria-hidden="true" />
+                        Open {roleLabel} Dashboard
                       </Link>
-                    )}
 
-                    <button
-                      type="button"
-                      className="user-dropdown-item danger"
-                      role="menuitem"
-                      onClick={handleLogout}
-                    >
-                      <LogOut size={16} aria-hidden="true" />
-                      Sign out
-                    </button>
-                  </div>
-                )}
-              </div>
-            </>
-          )}
+                      {(user.role === 'brand' || user.role === 'admin') && (
+                        <>
+                          <Link
+                            to="/brand/launch"
+                            className="user-dropdown-item"
+                            role="menuitem"
+                            onClick={closeMenus}
+                          >
+                            <Plus size={16} aria-hidden="true" />
+                            Launch product
+                          </Link>
+                          <Link
+                            to="/brand/auction"
+                            className="user-dropdown-item"
+                            role="menuitem"
+                            onClick={closeMenus}
+                          >
+                            <Crown size={16} aria-hidden="true" />
+                            Auction console
+                          </Link>
+                        </>
+                      )}
+
+                      {(user.role === 'customer' || user.role === 'admin') && (
+                        <Link
+                          to="/customer/saved"
+                          className="user-dropdown-item"
+                          role="menuitem"
+                          onClick={closeMenus}
+                        >
+                          <Heart size={16} aria-hidden="true" />
+                          Saved brands ({savedCount})
+                        </Link>
+                      )}
+
+                      <button
+                        type="button"
+                        className="user-dropdown-item danger"
+                        role="menuitem"
+                        onClick={handleLogout}
+                      >
+                        <LogOut size={16} aria-hidden="true" />
+                        Sign out
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
 
           <button
             type="button"
@@ -299,19 +301,90 @@ export function Header() {
             {item.label}
           </NavLink>
         ))}
+
+        <div className="mobile-drawer-divider" aria-hidden="true" />
+
+        {(!user || user.role === 'customer' || user.role === 'admin') && (
+          <div className="mobile-drawer-quick">
+            <NavLink
+              to={user ? '/customer/saved' : '/login?next=/customer/saved'}
+              onClick={closeMenus}
+              className={({ isActive }) => `mobile-quick-link ${isActive ? 'active' : ''}`}
+            >
+              <Heart
+                size={17}
+                strokeWidth={2}
+                fill={location.pathname.endsWith('/saved') ? 'currentColor' : 'none'}
+                aria-hidden="true"
+              />
+              <span>Saved</span>
+              {savedCount > 0 && <span className="saved-count-pill">{savedCount}</span>}
+            </NavLink>
+            <NavLink
+              to={user ? '/customer/cart' : '/login?next=/customer/cart'}
+              onClick={closeMenus}
+              className={({ isActive }) => `mobile-quick-link ${isActive ? 'active' : ''}`}
+            >
+              <ShoppingCart size={17} strokeWidth={2} aria-hidden="true" />
+              <span>Cart</span>
+              {cartCount > 0 && <span className="saved-count-pill">{cartCount}</span>}
+            </NavLink>
+          </div>
+        )}
+
         {!user ? (
-          <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-            <Link to="/login" className="btn btn-secondary btn-sm" style={{ flex: 1 }} onClick={closeMenus}>
+          <div className="mobile-drawer-auth">
+            <Link to="/login" className="btn btn-secondary btn-sm" onClick={closeMenus}>
               Log in
             </Link>
-            <Link to="/signup" className="btn btn-sm" style={{ flex: 1 }} onClick={closeMenus}>
+            <Link to="/signup" className="btn btn-sm" onClick={closeMenus}>
               Sign up
             </Link>
           </div>
         ) : (
-          <button type="button" className="btn btn-danger btn-sm" style={{ marginTop: 8 }} onClick={handleLogout}>
-            Sign out
-          </button>
+          <div className="mobile-drawer-account">
+            <div className="mobile-account-head">
+              <span className={`user-avatar ${user.role || ''}`}>
+                {user.avatar ? (
+                  <img src={user.avatar} alt="" referrerPolicy="no-referrer" />
+                ) : (
+                  (user.name || 'U').charAt(0).toUpperCase()
+                )}
+              </span>
+              <div className="mobile-account-meta">
+                <strong>{user.name}</strong>
+                <span>{user.email}</span>
+              </div>
+              <span
+                className={`badge ${user.role === 'customer' ? 'badge-green' : user.role === 'admin' ? 'badge-amber' : ''}`}
+              >
+                {roleLabel}
+              </span>
+            </div>
+
+            <Link to={portalHome} className="btn btn-sm" onClick={closeMenus}>
+              <LayoutDashboard size={15} aria-hidden="true" />
+              Open {roleLabel} Dashboard
+            </Link>
+
+            {(user.role === 'brand' || user.role === 'admin') && (
+              <div className="mobile-drawer-quick">
+                <Link to="/brand/launch" className="mobile-quick-link" onClick={closeMenus}>
+                  <Plus size={16} aria-hidden="true" />
+                  <span>Launch product</span>
+                </Link>
+                <Link to="/brand/auction" className="mobile-quick-link" onClick={closeMenus}>
+                  <Crown size={16} aria-hidden="true" />
+                  <span>Auction</span>
+                </Link>
+              </div>
+            )}
+
+            <button type="button" className="btn btn-danger btn-sm" onClick={handleLogout}>
+              <LogOut size={15} aria-hidden="true" />
+              Sign out
+            </button>
+          </div>
         )}
       </nav>
     </header>
