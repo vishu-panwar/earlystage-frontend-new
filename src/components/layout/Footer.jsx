@@ -77,13 +77,14 @@ export function Footer() {
           <Link to="/contact">Contact &amp; support</Link>
           <Link to="/how">How it works</Link>
           <Link to="/saved">Saved brands</Link>
-          <Link to="/privacy">Privacy &amp; demo data</Link>
+          <Link to="/privacy">Privacy Policy</Link>
+          <Link to="/terms">Terms of Service</Link>
         </div>
       </div>
 
       <div className="wrap footer-bottom">
         <span>
-          © 2026 EarlyStage.in. Fictional products and simulated bids for demonstration.
+          © 2027 EarlyStage.in · Operated by Gharbazaar Private Limited.
         </span>
         <span className="mode-pill">
           {backendStatus === 'connected' ? (

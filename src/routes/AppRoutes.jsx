@@ -55,6 +55,7 @@ import { PortalServiceRequestsPage } from '../pages/shared/PortalServiceRequests
 import { PortalServicesPage } from '../pages/shared/PortalServicesPage'
 import { SignupPage } from '../pages/SignupPage'
 import { StartupCoursePage } from '../pages/StartupCoursePage'
+import { TermsPage } from '../pages/TermsPage'
 import { getPortalHome } from '../utils/portalPaths'
 
 function RoleDashboardRedirect() {
@@ -164,6 +165,9 @@ export function AppRoutes() {
         <Route path="contact" element={<ContactPage />} />
         <Route path="support" element={<Navigate to="/contact" replace />} />
         <Route path="privacy" element={<PrivacyPage />} />
+        <Route path="privacy-policy" element={<Navigate to="/privacy" replace />} />
+        <Route path="terms" element={<TermsPage />} />
+        <Route path="terms-of-service" element={<Navigate to="/terms" replace />} />
 
         {/* Smart legacy route redirects into dedicated portals */}
         <Route path="dashboard" element={<RoleDashboardRedirect />} />
