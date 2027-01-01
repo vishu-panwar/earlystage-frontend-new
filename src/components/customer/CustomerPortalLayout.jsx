@@ -22,7 +22,6 @@ import {
   ShoppingCart,
   Store,
   Truck,
-  UserRound,
   X,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
@@ -347,14 +346,6 @@ export function CustomerPortalLayout() {
       <div className="cp-main">
         <header className="cp-header">
           <div className="cp-mobile cp-mobile-logo">
-            <button
-              type="button"
-              className="cp-icon-btn"
-              aria-label="Open navigation"
-              onClick={() => setMenuOpen(true)}
-            >
-              <Menu size={20} />
-            </button>
             <Link to="/customer" className="cp-logo">
               <img src="/logo.png" alt="EarlyStage.in" width="18" height="28" />
               <span>
@@ -425,10 +416,6 @@ export function CustomerPortalLayout() {
 
         <div className="cp-inner">
           <Outlet />
-          <footer className="cp-footer">
-            <span>© {new Date().getFullYear()} EarlyStage.in</span>
-            <span>0% marketplace commission · Direct-to-brand commerce</span>
-          </footer>
         </div>
       </div>
 
@@ -453,11 +440,13 @@ export function CustomerPortalLayout() {
         </NavLink>
         <button
           type="button"
-          className={isAccountActive ? 'active' : ''}
-          onClick={() => setModal('profile')}
+          className={menuOpen || isAccountActive ? 'active' : ''}
+          aria-label="Open menu"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((v) => !v)}
         >
-          <UserRound size={20} />
-          <span>Account</span>
+          {menuOpen ? <X size={20} /> : <Menu size={20} />}
+          <span>Menu</span>
         </button>
       </nav>
 

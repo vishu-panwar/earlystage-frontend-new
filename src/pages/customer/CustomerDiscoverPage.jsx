@@ -25,7 +25,7 @@ export function CustomerDiscoverPage() {
 
   return (
     <div className="anim-in">
-      <div className="cp-page-head">
+      <div className="cp-page-head cp-discover-head">
         <div>
           <h1>Discover drops</h1>
           <p>
@@ -34,9 +34,9 @@ export function CustomerDiscoverPage() {
               : 'Real live brand launches appear here as soon as they go live.'}
           </p>
         </div>
-        <Link to="/customer/cart" className="cp-btn">
-          <ShoppingCart size={17} aria-hidden="true" />
-          My cart ({cartCount})
+        <Link to="/customer/cart" className="cp-btn sm">
+          <ShoppingCart size={16} aria-hidden="true" />
+          Cart ({cartCount})
         </Link>
       </div>
 
@@ -50,7 +50,7 @@ export function CustomerDiscoverPage() {
               aria-pressed={category === cat}
               onClick={() => setCategory(cat)}
             >
-              {cat === 'All' ? 'All drops' : cat}
+              {cat === 'All' || cat === 'All categories' ? 'All drops' : cat}
             </button>
           ))}
         </div>
