@@ -422,6 +422,36 @@ em {
   gap: 8px;
 }
 
+.mobile-user-actions {
+  display: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobile-dash-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(32, 94, 230, 0.28);
+}
+
+.mobile-dash-btn:hover {
+  background: var(--blue-hover);
+  color: #fff;
+}
+
+.mobile-avatar-btn {
+  width: 38px !important;
+  height: 38px !important;
+  border: 2px solid var(--line-strong);
+  box-shadow: var(--shadow-xs);
+}
+
 .saved-link {
   position: relative;
   display: inline-flex;
@@ -479,22 +509,48 @@ em {
 .mobile-drawer {
   display: none;
   border-top: 1px solid var(--line);
-  background: var(--surface);
-  padding: 14px 5% 20px;
+  background: linear-gradient(180deg, #ffffff 0%, #f9f9f6 100%);
+  padding: 16px 5% 22px;
   max-height: calc(100dvh - 64px);
   overflow-y: auto;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.1);
 }
 
 .mobile-drawer.open {
   display: grid;
+  gap: 10px;
+  animation: fadeDown 200ms var(--ease-out);
+}
+
+.mobile-drawer-account-top {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #eef4ff, #f8faff);
+  border: 1px solid #d5e3ff;
+}
+
+.mobile-drawer-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 6px;
-  animation: fadeDown 180ms var(--ease-out);
 }
 
 .mobile-drawer .nav-link {
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  font-size: 15.5px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  font-size: 14.5px;
+  border: 1px solid transparent;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 18, 22, 0.03);
+}
+
+.mobile-drawer .nav-link.active {
+  border-color: #c6daff;
+  background: #ebf2ff;
+  color: var(--blue);
 }
 
 .mobile-drawer-divider {
@@ -792,6 +848,7 @@ em {
   .desktop-actions {
     display: none;
   }
+  .mobile-user-actions,
   .mobile-menu-btn {
     display: inline-flex;
   }

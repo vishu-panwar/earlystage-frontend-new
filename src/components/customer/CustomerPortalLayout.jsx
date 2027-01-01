@@ -266,6 +266,21 @@ export function CustomerPortalLayout() {
           </button>
         </div>
 
+        <div className="cp-mobile cp-drawer-profile">
+          <span className="cp-avatar">
+            {user?.avatar ? (
+              <img src={user.avatar} alt="" referrerPolicy="no-referrer" />
+            ) : (
+              getInitials(user?.name)
+            )}
+          </span>
+          <div className="cp-drawer-meta">
+            <strong>{user?.name || 'Customer'}</strong>
+            <span>{user?.email}</span>
+          </div>
+          <span className="cp-drawer-badge">Customer</span>
+        </div>
+
         <nav aria-label="Customer portal">
           {navGroups.map((group) => (
             <div key={group.label}>
@@ -324,7 +339,7 @@ export function CustomerPortalLayout() {
               <CircleHelp size={19} strokeWidth={1.85} aria-hidden="true" />
               <span>Help centre</span>
             </NavLink>
-            <button type="button" className="cp-nav-item" onClick={handleLogout}>
+            <button type="button" className="cp-nav-item cp-signout-item" onClick={handleLogout}>
               <LogOut size={19} strokeWidth={1.85} aria-hidden="true" />
               <span>Sign out</span>
             </button>

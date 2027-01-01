@@ -274,6 +274,31 @@ export function Header() {
             )}
           </div>
 
+          {user && (
+            <div className="mobile-user-actions">
+              <Link
+                to={portalHome}
+                className="mobile-dash-btn"
+                aria-label={`Open ${roleLabel} Dashboard`}
+                onClick={closeMenus}
+              >
+                <LayoutDashboard size={18} strokeWidth={2.2} aria-hidden="true" />
+              </Link>
+              <Link
+                to={user.role === 'brand' ? '/brand/settings' : user.role === 'customer' ? '/customer/settings' : '/admin/settings'}
+                className={`user-avatar mobile-avatar-btn ${user.role || ''}`}
+                aria-label="Account settings"
+                onClick={closeMenus}
+              >
+                {user.avatar ? (
+                  <img src={user.avatar} alt="" referrerPolicy="no-referrer" />
+                ) : (
+                  (user.name || 'U').charAt(0).toUpperCase()
+                )}
+              </Link>
+            </div>
+          )}
+
           <button
             type="button"
             className="mobile-menu-btn"
@@ -290,17 +315,40 @@ export function Header() {
         className={`mobile-drawer ${menuOpen ? 'open' : ''}`}
         aria-label="Mobile navigation"
       >
-        {navItems.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.end}
-            onClick={closeMenus}
-            className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-          >
-            {item.label}
-          </NavLink>
-        ))}
+        {user && (
+          <div className="mobile-drawer-account-top">
+            <span className={`user-avatar ${user.role || ''}`}>
+              {user.avatar ? (
+                <img src={user.avatar} alt="" referrerPolicy="no-referrer" />
+              ) : (
+                (user.name || 'U').charAt(0).toUpperCase()
+              )}
+            </span>
+            <div className="mobile-account-meta">
+              <strong>{user.name}</strong>
+              <span>{user.email}</span>
+            </div>
+            <span
+              className={`badge ${user.role === 'customer' ? 'badge-green' : user.role === 'admin' ? 'badge-amber' : ''}`}
+            >
+              {roleLabel}
+            </span>
+          </div>
+        )}
+
+        <div className="mobile-drawer-links">
+          {navItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              onClick={closeMenus}
+              className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+            >
+              {item.label}
+            </NavLink>
+          ))}
+        </div>
 
         <div className="mobile-drawer-divider" aria-hidden="true" />
 
@@ -343,25 +391,6 @@ export function Header() {
           </div>
         ) : (
           <div className="mobile-drawer-account">
-            <div className="mobile-account-head">
-              <span className={`user-avatar ${user.role || ''}`}>
-                {user.avatar ? (
-                  <img src={user.avatar} alt="" referrerPolicy="no-referrer" />
-                ) : (
-                  (user.name || 'U').charAt(0).toUpperCase()
-                )}
-              </span>
-              <div className="mobile-account-meta">
-                <strong>{user.name}</strong>
-                <span>{user.email}</span>
-              </div>
-              <span
-                className={`badge ${user.role === 'customer' ? 'badge-green' : user.role === 'admin' ? 'badge-amber' : ''}`}
-              >
-                {roleLabel}
-              </span>
-            </div>
-
             <Link to={portalHome} className="btn btn-sm" onClick={closeMenus}>
               <LayoutDashboard size={15} aria-hidden="true" />
               Open {roleLabel} Dashboard

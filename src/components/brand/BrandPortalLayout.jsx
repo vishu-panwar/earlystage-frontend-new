@@ -249,6 +249,21 @@ export function BrandPortalLayout() {
           </button>
         </div>
 
+        <div className="bp-mobile bp-drawer-profile">
+          <span className="bp-avatar">
+            {user?.avatar ? (
+              <img src={user.avatar} alt="" referrerPolicy="no-referrer" />
+            ) : (
+              getInitials(user?.name)
+            )}
+          </span>
+          <div className="bp-drawer-meta">
+            <strong>{user?.name || 'Brand Owner'}</strong>
+            <span>{user?.email}</span>
+          </div>
+          <span className="bp-drawer-badge">Brand</span>
+        </div>
+
         <nav aria-label="Brand portal">
           {navGroups.map((group) => (
             <div key={group.label}>
@@ -291,7 +306,7 @@ export function BrandPortalLayout() {
               <CircleHelp size={19} strokeWidth={1.85} />
               <span>Help centre</span>
             </NavLink>
-            <button type="button" className="bp-nav-item" onClick={handleLogout}>
+            <button type="button" className="bp-nav-item bp-signout-item" onClick={handleLogout}>
               <LogOut size={19} strokeWidth={1.85} />
               <span>Sign out</span>
             </button>
@@ -310,14 +325,6 @@ export function BrandPortalLayout() {
       <div className="bp-main">
         <header className="bp-header">
           <div className="bp-mobile bp-mobile-logo">
-            <button
-              type="button"
-              className="bp-icon-btn"
-              aria-label="Open navigation"
-              onClick={() => setMenuOpen(true)}
-            >
-              <Menu size={20} />
-            </button>
             <Link to="/brand" className="bp-logo">
               <img src="/logo.png" alt="EarlyStage.in" width="18" height="28" />
               <span>
@@ -382,10 +389,6 @@ export function BrandPortalLayout() {
 
         <div className="bp-inner">
           <Outlet />
-          <footer className="bp-footer">
-            <span>© {new Date().getFullYear()} EarlyStage.in</span>
-            <span>0% marketplace commission · Direct-to-brand commerce</span>
-          </footer>
         </div>
       </div>
 
@@ -407,10 +410,23 @@ export function BrandPortalLayout() {
           <Crown size={20} />
           <span>Auction</span>
         </NavLink>
-        <NavLink to="/brand/orders" className={({ isActive }) => (isActive ? 'active' : '')}>
-          <Package size={20} />
-          <span>Orders</span>
-        </NavLink>
+        <button
+          type="button"
+          className={
+            menuOpen ||
+            ['/brand/orders', '/brand/leads', '/brand/wallet', '/brand/services', '/brand/service-requests', '/brand/profile', '/brand/billing', '/brand/help', '/brand/settings'].some((p) =>
+              location.pathname.startsWith(p)
+            )
+              ? 'active'
+              : ''
+          }
+          aria-label="Open menu"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((v) => !v)}
+        >
+          {menuOpen ? <X size={20} /> : <Menu size={20} />}
+          <span>Menu</span>
+        </button>
       </nav>
 
       {/* Modals */}
