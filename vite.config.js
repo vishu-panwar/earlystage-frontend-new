@@ -7,6 +7,19 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [react()],
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'react-vendor', test: /node_modules[\\/](react|react-dom|react-router-dom)[\\/]/ },
+            { name: 'icons', test: /node_modules[\\/]lucide-react[\\/]/ },
+            { name: 'http', test: /node_modules[\\/]axios[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   server: {
     headers: {
       'X-Content-Type-Options': 'nosniff',

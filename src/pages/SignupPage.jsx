@@ -173,7 +173,7 @@ export function SignupPage() {
       <section className="ea-card ea-signup" aria-label="Create your EarlyStage account">
         {backendStatus === 'local' && (
           <div className="ea-alert" style={{ marginBottom: 14 }}>
-            Backend database is disconnected. Run the Express server on port 5000 to sign up.
+            Could not connect to EarlyStage servers right now. Please refresh in a moment and try again.
           </div>
         )}
 

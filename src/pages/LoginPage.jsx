@@ -254,7 +254,7 @@ export function LoginPage() {
       <section className="ea-card" aria-label="Log in to EarlyStage">
         {backendStatus === 'local' && (
           <div className="ea-alert" style={{ marginBottom: 16 }}>
-            Backend database is disconnected. Run the Express server on port 5000 to sign in.
+            Could not connect to EarlyStage servers right now. Please refresh in a moment and try again.
           </div>
         )}
 
