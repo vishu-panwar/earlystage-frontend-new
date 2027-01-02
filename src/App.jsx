@@ -1,4 +1,5 @@
 import { BrowserRouter } from 'react-router-dom'
+import { TestingModePopup } from './components/common/TestingModePopup'
 import { AuthProvider } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
 import { MarketplaceProvider } from './context/MarketplaceContext'
@@ -15,6 +16,7 @@ export default function App() {
             <ServicesProvider>
               <CartProvider>
                 <AppRoutes />
+                <TestingModePopup />
               </CartProvider>
             </ServicesProvider>
           </MarketplaceProvider>
