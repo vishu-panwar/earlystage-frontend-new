@@ -7,20 +7,26 @@ import { ProductVisual } from './ProductVisual'
 
 const RANK_LABELS = ['', 'King slot', 'Runner-up', 'Contender']
 
-export function DropCard({ product, podium = false, previewOnly = false }) {
+export function DropCard({ product, podium = false, displayRank = null, previewOnly = false }) {
   const { user } = useAuth()
   const { addToCart, isInCart } = useCart()
   const navigate = useNavigate()
-  const rank = product.rank
-  const showMedal = podium && rank >= 1 && rank <= 3
+  const rank = podium && displayRank >= 1 && displayRank <= 3 ? displayRank : product.rank
+  const showMedal = podium && displayRank >= 1 && displayRank <= 3
   const tagText =
-    rank && !showMedal ? `Rank #${rank}` : formatTimeLeft(product.days)
+    podium && !showMedal && rank
+      ? `Rank #${rank}`
+      : !podium && displayRank
+        ? `Slot #${displayRank}`
+        : formatTimeLeft(product.days)
   const batchDate = formatBatchDate(product.batch)
   const timeNote = product.archive
     ? 'Graduated'
-    : rank
-      ? formatTimeLeft(product.days)
-      : product.city || ''
+    : product.bidAmount
+      ? `Bid ${formatMoney(product.bidAmount)}`
+      : rank
+        ? formatTimeLeft(product.days)
+        : product.city || ''
   const inCart = !previewOnly && isInCart(`listing:${product.id}`)
   const canCart = !previewOnly && !product.archive && Number(product.price) > 0 && (!user || user.role !== 'brand')
 

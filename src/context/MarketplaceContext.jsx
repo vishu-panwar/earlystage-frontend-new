@@ -15,6 +15,7 @@ import {
   updateInterestStatusApi,
 } from '../api/earlystageApi'
 import { useAuth } from '../hooks/useAuth'
+import { useSiteConfig } from './siteConfigStore'
 import { BASE_PRODUCTS, CATEGORY_CODES, MAX_BID_AMOUNT } from '../utils/constants'
 import {
   buildCatalogue,
@@ -49,6 +50,11 @@ function sameId(a, b) {
 
 export function MarketplaceProvider({ children }) {
   const { user, setSessionUser } = useAuth()
+  const { clockControl, auctionRules } = useSiteConfig()
+  const clockOffsetMs =
+    clockControl?.mode === 'offset' && Number.isFinite(Number(clockControl.offsetMs))
+      ? Number(clockControl.offsetMs)
+      : 0
   const clientIdRef = useRef(getClientId())
   const [data, setData] = useState(() => {
     const initial = loadState()
@@ -62,7 +68,8 @@ export function MarketplaceProvider({ children }) {
   const [apiInterests, setApiInterests] = useState([])
   const [apiSavedIds, setApiSavedIds] = useState([])
   const [backendStatus, setBackendStatus] = useState('checking') // 'checking' | 'local' | 'connected'
-  const [now, setNow] = useState(() => Date.now())
+  const [rawNow, setRawNow] = useState(() => Date.now())
+  const now = rawNow + clockOffsetMs
   const [storageWarning, setStorageWarning] = useState(false)
   const [toasts, setToasts] = useState([])
   const [confirmState, setConfirmState] = useState(null)
@@ -145,10 +152,10 @@ export function MarketplaceProvider({ children }) {
   useEffect(() => {
     const timer = window.setInterval(() => {
       const current = Date.now()
-      setNow(current)
+      setRawNow(current)
       if (!isApiMode) {
         setData((prev) => {
-          const { data: settled, changed } = settleExpiredBids(prev, current)
+          const { data: settled, changed } = settleExpiredBids(prev, current + clockOffsetMs)
           if (changed) {
             saveState(settled)
             return settled
@@ -158,7 +165,7 @@ export function MarketplaceProvider({ children }) {
       }
     }, 1000)
     return () => window.clearInterval(timer)
-  }, [isApiMode])
+  }, [isApiMode, clockOffsetMs])
 
   const catalogue = useMemo(() => {
     if (isApiMode) {
@@ -225,7 +232,7 @@ export function MarketplaceProvider({ children }) {
     [isApiMode, apiBids, data.bids]
   )
 
-  const windowInfo = useMemo(() => getWindowAt(now), [now])
+  const windowInfo = useMemo(() => getWindowAt(now, auctionRules), [now, auctionRules])
   const currentStandings = useMemo(
     () => (isApiMode ? apiStandings : buildStandings(windowInfo.day, data.bids)),
     [isApiMode, apiStandings, windowInfo.day, data.bids]

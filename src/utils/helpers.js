@@ -32,17 +32,23 @@ export function safeURL(value) {
   }
 }
 
-export function getWindowAt(now = Date.now()) {
+export function getWindowAt(now = Date.now(), rules = null) {
+  const startHour = Number.isInteger(Number(rules?.startHour)) ? Math.max(0, Math.min(22, Number(rules.startHour))) : 9
+  const endHour = Number.isInteger(Number(rules?.endHour))
+    ? Math.max(startHour + 1, Math.min(23, Number(rules.endHour)))
+    : 16
+  const paused = Boolean(rules?.paused)
+  const slots = Number.isInteger(Number(rules?.slots)) ? Math.max(1, Math.min(50, Number(rules.slots))) : AUCTION_SLOTS
   const day = Math.floor((now + IST_OFFSET_MS) / DAY_MS) * DAY_MS - IST_OFFSET_MS
-  const start = day + 9 * HOUR_MS
-  const close = day + 16 * HOUR_MS
-  const open = now >= start && now < close
+  const start = day + startHour * HOUR_MS
+  const close = day + endHour * HOUR_MS
+  const open = !paused && now >= start && now < close
   const next = now < start ? start : open ? close : start + DAY_MS
-  return { day, start, close, open, next }
+  return { day, start, close, open, paused, startHour, endHour, slots, next }
 }
 
-export function formatClockCountdown(now = Date.now()) {
-  const w = getWindowAt(now)
+export function formatClockCountdown(now = Date.now(), rules = null) {
+  const w = getWindowAt(now, rules)
   const seconds = Math.max(0, Math.ceil((w.next - now) / 1000))
   const parts = [
     Math.floor(seconds / 3600),
@@ -51,9 +57,9 @@ export function formatClockCountdown(now = Date.now()) {
   ].map((v) => String(v).padStart(2, '0'))
   return {
     open: w.open,
-    label: w.open ? 'Closes in' : 'Opens in',
+    label: w.paused ? 'Paused' : w.open ? 'Closes in' : 'Opens in',
     digits: parts.join(':'),
-    full: `${w.open ? 'Closes in' : 'Opens in'} ${parts.join(':')}`,
+    full: w.paused ? 'Auction paused' : `${w.open ? 'Closes in' : 'Opens in'} ${parts.join(':')}`,
   }
 }
 

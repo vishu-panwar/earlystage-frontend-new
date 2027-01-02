@@ -3,7 +3,9 @@ import {
   ArrowRight,
   Check,
   ChevronDown,
+  Clock,
   Crown,
+  Flame,
   Search,
   Sparkles,
   X,
@@ -16,12 +18,13 @@ import { useMarketplace } from '../hooks/useMarketplace'
 import { useServices } from '../hooks/useServices'
 import { useSiteConfig } from '../context/siteConfigStore'
 import { CATEGORIES, SORT_OPTIONS, TOPIC_LABELS } from '../utils/constants'
-import { filterAndSortDrops } from '../utils/helpers'
+import { filterAndSortDrops, formatClockCountdown } from '../utils/helpers'
 
 export function DiscoverPage() {
-  const { activeDrops } = useMarketplace()
+  const { activeDrops, catalogue, applications, currentStandings, windowInfo, now } = useMarketplace()
   const { services } = useServices()
   const { site, auctionRules } = useSiteConfig()
+  const [viewMode, setViewMode] = useState('today') // 'today' | 'next'
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState(CATEGORIES[0])
   const [sort, setSort] = useState(SORT_OPTIONS[0])
@@ -64,34 +67,77 @@ export function DiscoverPage() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
+  const countdown = formatClockCountdown(now, auctionRules)
+  const slotsLimit = Number(auctionRules?.slots) || 20
+
+  // Next 20 contenders mapped from today's auction standings (sorted highest bid first)
+  const nextTwentyDrops = useMemo(() => {
+    const byId = new Map()
+    for (const item of [...activeDrops, ...catalogue, ...applications]) {
+      byId.set(String(item.id), item)
+    }
+    const seenBrands = new Set()
+    const out = []
+    for (const st of currentStandings || []) {
+      const bKey = String(st.brandKey || st.brand || '').toLowerCase()
+      if (!bKey || seenBrands.has(bKey)) continue
+      seenBrands.add(bKey)
+      const matched = st.id ? byId.get(String(st.id)) : null
+      if (matched) {
+        out.push({
+          ...matched,
+          bidAmount: Number(st.amount) || matched.winningBid || 0,
+        })
+      } else {
+        out.push({
+          id: st.bidId || st.id || bKey,
+          brand: st.brand,
+          title: 'Tomorrow’s ranked showcase contender',
+          city: '',
+          category: CATEGORIES[1],
+          price: 0,
+          days: 60,
+          photo: '',
+          bidAmount: Number(st.amount) || 0,
+        })
+      }
+      if (out.length >= slotsLimit) break
+    }
+    return out
+  }, [currentStandings, activeDrops, catalogue, applications, slotsLimit])
+
+  const baseList = viewMode === 'next' ? nextTwentyDrops : activeDrops
+
   const categoryCounts = useMemo(() => {
-    const counts = { [CATEGORIES[0]]: activeDrops.length }
-    for (const p of activeDrops) {
+    const counts = { [CATEGORIES[0]]: baseList.length }
+    for (const p of baseList) {
       counts[p.category] = (counts[p.category] || 0) + 1
     }
     return counts
-  }, [activeDrops])
+  }, [baseList])
 
-  const filtered = useMemo(
-    () => filterAndSortDrops(activeDrops, { query, category, sort }),
-    [activeDrops, query, category, sort]
-  )
+  const filtered = useMemo(() => {
+    if (viewMode === 'next') {
+      const q = query.trim().toLowerCase()
+      return nextTwentyDrops.filter((p) => {
+        if (category !== CATEGORIES[0] && p.category !== category) return false
+        if (!q) return true
+        return `${p.brand} ${p.title} ${p.city} ${p.category}`.toLowerCase().includes(q)
+      })
+    }
+    return filterAndSortDrops(activeDrops, { query, category, sort })
+  }, [viewMode, nextTwentyDrops, activeDrops, query, category, sort])
 
   const showPodium =
     !query.trim() &&
     category === CATEGORIES[0] &&
-    sort === 'Newest' &&
-    filtered.length > 0 &&
-    filtered[0].rank === 1
+    (viewMode === 'next' || sort === 'Newest') &&
+    filtered.length > 0
 
-  const podiumLeaders = showPodium
-    ? filtered.filter((p) => p.batch === filtered[0].batch && p.rank <= 3)
-    : []
-  const king = podiumLeaders[0]
-  const runners = podiumLeaders.slice(1)
-  const restDrops = showPodium
-    ? filtered.filter((p) => !podiumLeaders.includes(p))
-    : filtered
+  // Guaranteed unique 1st (Gold), 2nd (Silver), 3rd (Bronze) — rest render cleanly without crowns
+  const king = showPodium ? filtered[0] : null
+  const runners = showPodium ? filtered.slice(1, 3) : []
+  const restDrops = showPodium ? filtered.slice(3) : filtered
 
   const clearFilters = () => {
     setQuery('')
@@ -158,13 +204,35 @@ export function DiscoverPage() {
           <div className="toolbar-heading">
             <h2>
               <span className="live-dot" aria-hidden="true" />
-              Today’s drops
+              {viewMode === 'next' ? 'Next 20 lineup' : 'Today’s drops'}
             </h2>
             <span className="slots-badge">
               <Crown size={12} strokeWidth={2.4} aria-hidden="true" />
-              20 ranked slots
+              {slotsLimit} ranked slots
             </span>
-            <span className="badge badge-neutral">Demo</span>
+          </div>
+
+          {/* Today's 20 / Next 20 Toggle */}
+          <div className="drops-view-toggle" role="tablist" aria-label="Switch between Today's 20 and Next 20 brands">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === 'today'}
+              className={viewMode === 'today' ? 'active' : ''}
+              onClick={() => setViewMode('today')}
+            >
+              Today’s 20
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === 'next'}
+              className={viewMode === 'next' ? 'active' : ''}
+              onClick={() => setViewMode('next')}
+            >
+              Next 20
+              <span className={`toggle-status-dot ${windowInfo.open ? 'live' : ''}`} aria-hidden="true" />
+            </button>
           </div>
 
           <div className="search-box">
@@ -278,14 +346,52 @@ export function DiscoverPage() {
         )}
 
         <div className="drops-wrapper" aria-live="polite">
-          {!filtered.length ? (
+          {viewMode === 'next' && windowInfo.open ? (
+            <section className="next-bidding-card" aria-label="Bidding in progress">
+              <span className="next-bidding-pill">
+                <Flame size={14} aria-hidden="true" />
+                Live Auction In Progress
+              </span>
+              <h3>Brands are bidding right now!</h3>
+              <p>
+                Abhi brands next day ke top {slotsLimit} showcase slots ke liye live bid kar rahe hain.
+                Bidding over hone ke turant baad yahan next day ki <strong>Top {slotsLimit} brands</strong>{' '}
+                Gold, Silver aur Bronze crown ke saath show hone lagengi.
+              </p>
+              <div className="next-bidding-meta">
+                <span>
+                  <Clock size={15} aria-hidden="true" />
+                  Bidding closes in <strong>{countdown.digits}</strong>
+                </span>
+                <span>
+                  <strong>{currentStandings.length}</strong> brand{currentStandings.length === 1 ? '' : 's'} actively bidding
+                </span>
+              </div>
+              <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+                <button type="button" className="btn btn-sm" onClick={() => setViewMode('today')}>
+                  View Today’s 20
+                </button>
+                <Link to="/brand/auction" className="btn btn-secondary btn-sm">
+                  Open Brand Auction
+                </Link>
+              </div>
+            </section>
+          ) : !filtered.length ? (
             <EmptyState
               icon={Sparkles}
-              title="No brands here yet."
-              description="Try a different keyword, city, or category to explore all live EarlyStage drops."
+              title={viewMode === 'next' ? 'Next day lineup is being finalized.' : 'No brands here yet.'}
+              description={
+                viewMode === 'next'
+                  ? 'No auction bids recorded for the upcoming showcase yet. Check back soon or explore today’s live drops!'
+                  : 'Try a different keyword, city, or category to explore all live EarlyStage drops.'
+              }
               action={
-                <button type="button" className="btn btn-sm" onClick={clearFilters}>
-                  See all drops
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={() => (viewMode === 'next' ? setViewMode('today') : clearFilters())}
+                >
+                  See Today’s 20
                 </button>
               }
             />
@@ -294,12 +400,12 @@ export function DiscoverPage() {
               {showPodium && king && (
                 <div className="podium">
                   <div className="podium-king">
-                    <DropCard product={king} podium />
+                    <DropCard product={king} podium displayRank={1} />
                   </div>
                   {runners.length > 0 && (
                     <div className="podium-runners">
-                      {runners.map((p) => (
-                        <DropCard key={p.id} product={p} podium />
+                      {runners.map((p, idx) => (
+                        <DropCard key={p.id} product={p} podium displayRank={idx + 2} />
                       ))}
                     </div>
                   )}
@@ -308,8 +414,13 @@ export function DiscoverPage() {
 
               {restDrops.length > 0 && (
                 <div className="drop-grid">
-                  {restDrops.map((p) => (
-                    <DropCard key={p.id} product={p} />
+                  {restDrops.map((p, idx) => (
+                    <DropCard
+                      key={p.id}
+                      product={p}
+                      podium={false}
+                      displayRank={showPodium ? idx + 4 : null}
+                    />
                   ))}
                 </div>
               )}

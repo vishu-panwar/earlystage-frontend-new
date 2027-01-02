@@ -40,6 +40,11 @@ export async function updateAdminAuctionRulesApi(payload) {
   return data
 }
 
+export async function updateAdminClockApi(preset) {
+  const { data } = await api.put('/admin/pro/clock', { preset })
+  return data
+}
+
 export async function fetchAdminMediaApi() {
   const { data } = await api.get('/admin/pro/media')
   return data
