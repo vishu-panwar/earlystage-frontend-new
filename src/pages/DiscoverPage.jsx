@@ -10,15 +10,31 @@ import {
   Sparkles,
   X,
 } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { DropCard } from '../components/common/DropCard'
 import { EmptyState } from '../components/common/EmptyState'
+import { FireworksOverlay } from '../components/common/FireworksOverlay'
+import { useSiteConfig } from '../context/siteConfigStore'
 import { useMarketplace } from '../hooks/useMarketplace'
 import { useServices } from '../hooks/useServices'
-import { useSiteConfig } from '../context/siteConfigStore'
-import { CATEGORIES, SORT_OPTIONS, TOPIC_LABELS } from '../utils/constants'
-import { filterAndSortDrops, formatClockCountdown } from '../utils/helpers'
+import { CATEGORIES, HOUR_MS, SORT_OPTIONS, TOPIC_LABELS } from '../utils/constants'
+import { filterAndSortDrops } from '../utils/helpers'
+
+const MAX_SLOTS = 20
+const REVEAL_START_MS_FROM_DAY = 17 * HOUR_MS // 5:00:00 PM IST
+const REVEAL_END_MS_FROM_DAY = 17 * HOUR_MS + 60_000 // 5:01:00 PM IST
+
+function formatHMS(ms) {
+  const sec = Math.max(0, Math.ceil(ms / 1000))
+  return [
+    Math.floor(sec / 3600),
+    Math.floor(sec / 60) % 60,
+    sec % 60,
+  ]
+    .map((v) => String(v).padStart(2, '0'))
+    .join(':')
+}
 
 export function DiscoverPage() {
   const { activeDrops, catalogue, applications, currentStandings, windowInfo, now } = useMarketplace()
@@ -29,8 +45,46 @@ export function DiscoverPage() {
   const [category, setCategory] = useState(CATEGORIES[0])
   const [sort, setSort] = useState(SORT_OPTIONS[0])
   const [sortOpen, setSortOpen] = useState(false)
+  const [fireworksActive, setFireworksActive] = useState(false)
+  const [revealReplayKey, setRevealReplayKey] = useState(0)
+  const prevPhaseRef = useRef('')
+  const celebratedDayRef = useRef(null)
   const searchRef = useRef(null)
   const sortRef = useRef(null)
+
+  const slotsLimit = Math.min(MAX_SLOTS, Number(auctionRules?.slots) || MAX_SLOTS)
+
+  // Reveal state machine tied strictly to 5:00 PM -> 5:01 PM IST
+  const revealStartAt = windowInfo.day + REVEAL_START_MS_FROM_DAY
+  const revealEndAt = windowInfo.day + REVEAL_END_MS_FROM_DAY
+  const revealPhase =
+    now < revealStartAt
+      ? 'locked'
+      : now < revealEndAt
+        ? 'countdown'
+        : 'revealed'
+  const msToFivePm = Math.max(0, revealStartAt - now)
+  const msLeftInCountdown = Math.max(0, revealEndAt - now)
+  const countdownSec = Math.max(0, Math.ceil(msLeftInCountdown / 1000))
+  const countdownProgress = Math.min(100, Math.max(0, ((60_000 - msLeftInCountdown) / 60_000) * 100))
+
+  const triggerFireworks = useCallback(() => {
+    setFireworksActive(true)
+    setRevealReplayKey((k) => k + 1)
+  }, [])
+
+  // Fire 15-second celebration automatically once when crossing into 'revealed' OR first opening Next 20 after 5:01 PM
+  useEffect(() => {
+    const prev = prevPhaseRef.current
+    prevPhaseRef.current = revealPhase
+    if (viewMode !== 'next') return
+    if (revealPhase === 'revealed' && (prev === 'countdown' || celebratedDayRef.current !== windowInfo.day)) {
+      celebratedDayRef.current = windowInfo.day
+      const t = window.setTimeout(triggerFireworks, 0)
+      return () => window.clearTimeout(t)
+    }
+    return undefined
+  }, [revealPhase, viewMode, windowInfo.day, triggerFireworks])
 
   useEffect(() => {
     if (!sortOpen) return undefined
@@ -50,7 +104,6 @@ export function DiscoverPage() {
     }
   }, [sortOpen])
 
-  // Keyboard shortcut: "/" focuses search
   useEffect(() => {
     const onKeyDown = (e) => {
       if (
@@ -67,46 +120,61 @@ export function DiscoverPage() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
-  const countdown = formatClockCountdown(now, auctionRules)
-  const slotsLimit = Number(auctionRules?.slots) || 20
-
-  // Next 20 contenders mapped from today's auction standings (sorted highest bid first)
-  const nextTwentyDrops = useMemo(() => {
-    const byId = new Map()
-    for (const item of [...activeDrops, ...catalogue, ...applications]) {
-      byId.set(String(item.id), item)
-    }
-    const seenBrands = new Set()
+  // Strictly cap Today's 20 to EXACTLY 20 distinct brands (sorted by rank)
+  const todayTwenty = useMemo(() => {
+    const sorted = [...activeDrops].sort(
+      (a, b) => (a.rank || 999) - (b.rank || 999) || (b.expires || 0) - (a.expires || 0)
+    )
+    const seen = new Set()
     const out = []
-    for (const st of currentStandings || []) {
-      const bKey = String(st.brandKey || st.brand || '').toLowerCase()
-      if (!bKey || seenBrands.has(bKey)) continue
-      seenBrands.add(bKey)
-      const matched = st.id ? byId.get(String(st.id)) : null
-      if (matched) {
-        out.push({
-          ...matched,
-          bidAmount: Number(st.amount) || matched.winningBid || 0,
-        })
-      } else {
-        out.push({
-          id: st.bidId || st.id || bKey,
-          brand: st.brand,
-          title: 'Tomorrow’s ranked showcase contender',
-          city: '',
-          category: CATEGORIES[1],
-          price: 0,
-          days: 60,
-          photo: '',
-          bidAmount: Number(st.amount) || 0,
-        })
-      }
+    for (const item of sorted) {
+      const key = String(item.brand || item.id).trim().toLowerCase()
+      if (!key || seen.has(key)) continue
+      seen.add(key)
+      out.push(item)
       if (out.length >= slotsLimit) break
     }
     return out
-  }, [currentStandings, activeDrops, catalogue, applications, slotsLimit])
+  }, [activeDrops, slotsLimit])
 
-  const baseList = viewMode === 'next' ? nextTwentyDrops : activeDrops
+  const todayBrandKeys = useMemo(
+    () => new Set(todayTwenty.map((p) => String(p.brand || '').trim().toLowerCase())),
+    [todayTwenty]
+  )
+
+  // Strictly cap Next 20 to EXACTLY 20 distinct brands NOT in Today's 20
+  const nextTwentyDrops = useMemo(() => {
+    const byId = new Map()
+    for (const item of [...catalogue, ...applications, ...activeDrops]) {
+      byId.set(String(item.id), item)
+    }
+    const seen = new Set()
+    const out = []
+    for (const st of currentStandings || []) {
+      const bKey = String(st.brandKey || st.brand || '').trim().toLowerCase()
+      if (!bKey || seen.has(bKey) || todayBrandKeys.has(bKey)) continue
+      seen.add(bKey)
+      const matched = st.id ? byId.get(String(st.id)) : null
+      out.push({
+        ...(matched || {}),
+        id: String(matched?.id || st.id || st.bidId || bKey),
+        brand: st.brand || matched?.brand || 'Brand',
+        title: st.title || matched?.title || 'Tomorrow’s ranked showcase drop',
+        city: st.city || matched?.city || '',
+        category: st.category || matched?.category || CATEGORIES[1],
+        price: Number(st.price || matched?.price || 0),
+        photo: st.photo || matched?.photo || '',
+        pitch: st.pitch || matched?.pitch || '',
+        days: 60,
+        bidAmount: Number(st.amount) || 0,
+        archive: false,
+      })
+      if (out.length >= slotsLimit) break
+    }
+    return out
+  }, [currentStandings, catalogue, applications, activeDrops, todayBrandKeys, slotsLimit])
+
+  const baseList = viewMode === 'next' ? nextTwentyDrops : todayTwenty
 
   const categoryCounts = useMemo(() => {
     const counts = { [CATEGORIES[0]]: baseList.length }
@@ -119,14 +187,16 @@ export function DiscoverPage() {
   const filtered = useMemo(() => {
     if (viewMode === 'next') {
       const q = query.trim().toLowerCase()
-      return nextTwentyDrops.filter((p) => {
-        if (category !== CATEGORIES[0] && p.category !== category) return false
-        if (!q) return true
-        return `${p.brand} ${p.title} ${p.city} ${p.category}`.toLowerCase().includes(q)
-      })
+      return nextTwentyDrops
+        .filter((p) => {
+          if (category !== CATEGORIES[0] && p.category !== category) return false
+          if (!q) return true
+          return `${p.brand} ${p.title} ${p.city} ${p.category}`.toLowerCase().includes(q)
+        })
+        .slice(0, slotsLimit)
     }
-    return filterAndSortDrops(activeDrops, { query, category, sort })
-  }, [viewMode, nextTwentyDrops, activeDrops, query, category, sort])
+    return filterAndSortDrops(todayTwenty, { query, category, sort }).slice(0, slotsLimit)
+  }, [viewMode, nextTwentyDrops, todayTwenty, query, category, sort, slotsLimit])
 
   const showPodium =
     !query.trim() &&
@@ -134,10 +204,10 @@ export function DiscoverPage() {
     (viewMode === 'next' || sort === 'Newest') &&
     filtered.length > 0
 
-  // Guaranteed unique 1st (Gold), 2nd (Silver), 3rd (Bronze) — rest render cleanly without crowns
+  // Guaranteed unique #1 (Gold), #2 (Silver), #3 (Bronze) — rest #4..#20 render cleanly without crowns
   const king = showPodium ? filtered[0] : null
   const runners = showPodium ? filtered.slice(1, 3) : []
-  const restDrops = showPodium ? filtered.slice(3) : filtered
+  const restDrops = showPodium ? filtered.slice(3, slotsLimit) : filtered
 
   const clearFilters = () => {
     setQuery('')
@@ -147,7 +217,13 @@ export function DiscoverPage() {
 
   return (
     <div className="anim-in">
-      {/* Hero — faithful to original EarlyStage.in composition */}
+      <FireworksOverlay
+        active={fireworksActive}
+        durationMs={15000}
+        onFinish={() => setFireworksActive(false)}
+      />
+
+      {/* Hero */}
       <section className="hero">
         <div className="hero-copy">
           <a href="#launches" className="auction-pill">
@@ -155,7 +231,7 @@ export function DiscoverPage() {
             <span>{site?.eyebrow || 'Daily showcase'}</span>
             <span className="auction-pill-divider" aria-hidden="true" />
             <span className="auction-pill-meta">
-              {auctionRules?.slots || 20} emerging brands every day
+              {slotsLimit} emerging brands every day
             </span>
             <ArrowRight size={14} aria-hidden="true" />
           </a>
@@ -198,7 +274,7 @@ export function DiscoverPage() {
         </div>
       </section>
 
-      {/* Discovery Section — directly below hero so King podium sits prominent */}
+      {/* Discovery Section */}
       <section id="launches" className="launches-section">
         <div className="toolbar">
           <div className="toolbar-heading">
@@ -208,11 +284,10 @@ export function DiscoverPage() {
             </h2>
             <span className="slots-badge">
               <Crown size={12} strokeWidth={2.4} aria-hidden="true" />
-              {slotsLimit} ranked slots
+              Max {slotsLimit} slots
             </span>
           </div>
 
-          {/* Today's 20 / Next 20 Toggle */}
           <div className="drops-view-toggle" role="tablist" aria-label="Switch between Today's 20 and Next 20 brands">
             <button
               type="button"
@@ -231,7 +306,10 @@ export function DiscoverPage() {
               onClick={() => setViewMode('next')}
             >
               Next 20
-              <span className={`toggle-status-dot ${windowInfo.open ? 'live' : ''}`} aria-hidden="true" />
+              <span
+                className={`toggle-status-dot ${revealPhase === 'revealed' || windowInfo.open ? 'live' : ''}`}
+                aria-hidden="true"
+              />
             </button>
           </div>
 
@@ -306,65 +384,52 @@ export function DiscoverPage() {
           </div>
         </div>
 
-        <div className="topics-row" role="group" aria-label="Filter by category">
-          {TOPIC_LABELS.map((label, idx) => {
-            const catValue = CATEGORIES[idx]
-            const active = category === catValue
-            const count = categoryCounts[catValue] || 0
-            return (
-              <button
-                key={catValue}
-                type="button"
-                className="topic-chip"
-                aria-pressed={active}
-                onClick={() => setCategory(catValue)}
-              >
-                <span>{label}</span>
-                <span className="topic-count">{count}</span>
-              </button>
-            )
-          })}
-        </div>
-
-        {(query.trim() || category !== CATEGORIES[0] || sort !== SORT_OPTIONS[0]) && (
-          <div className="results-meta" aria-live="polite">
-            <span>
-              Showing <strong>{filtered.length}</strong>{' '}
-              {filtered.length === 1 ? 'brand' : 'brands'}
-              {category !== CATEGORIES[0] ? ` in ${category}` : ''}
-              {query.trim() ? ` matching “${query.trim()}”` : ''}
-            </span>
-            <button
-              type="button"
-              className="text-link"
-              style={{ border: 'none', background: 'none', padding: 0 }}
-              onClick={clearFilters}
-            >
-              Reset filters
-            </button>
+        {(viewMode === 'today' || revealPhase === 'revealed') && (
+          <div className="topics-row" role="group" aria-label="Filter by category">
+            {TOPIC_LABELS.map((label, idx) => {
+              const catValue = CATEGORIES[idx]
+              const active = category === catValue
+              const count = categoryCounts[catValue] || 0
+              return (
+                <button
+                  key={catValue}
+                  type="button"
+                  className="topic-chip"
+                  aria-pressed={active}
+                  onClick={() => setCategory(catValue)}
+                >
+                  <span>{label}</span>
+                  <span className="topic-count">{count}</span>
+                </button>
+              )
+            })}
           </div>
         )}
 
         <div className="drops-wrapper" aria-live="polite">
-          {viewMode === 'next' && windowInfo.open ? (
-            <section className="next-bidding-card" aria-label="Bidding in progress">
+          {viewMode === 'next' && revealPhase === 'locked' ? (
+            <section className="next-bidding-card" aria-label="Waiting for 5 PM reveal">
               <span className="next-bidding-pill">
                 <Flame size={14} aria-hidden="true" />
-                Live Auction In Progress
+                {windowInfo.open ? 'Live Auction In Progress' : 'Bidding Closed · Preparing Reveal'}
               </span>
-              <h3>Brands are bidding right now!</h3>
+              <h3>
+                {windowInfo.open
+                  ? 'Brands are bidding right now!'
+                  : 'Top 20 lineup is locked & getting ready!'}
+              </h3>
               <p>
-                Abhi brands next day ke top {slotsLimit} showcase slots ke liye live bid kar rahe hain.
-                Bidding over hone ke turant baad yahan next day ki <strong>Top {slotsLimit} brands</strong>{' '}
-                Gold, Silver aur Bronze crown ke saath show hone lagengi.
+                {windowInfo.open
+                  ? `Abhi brands next day ke Top ${slotsLimit} showcase slots ke liye bid kar rahe hain. 5:00 PM IST par 1-minute grand countdown start hoga aur uske baad fireworks ke saath Next ${slotsLimit} brands reveal hongi.`
+                  : `Bidding over ho chuki hai! 5:00 PM IST tak ye card locked rahega — thik 5:00 PM par 1-minute grand countdown start hoga aur fireworks ke saath Next ${slotsLimit} brands reveal hongi.`}
               </p>
               <div className="next-bidding-meta">
                 <span>
                   <Clock size={15} aria-hidden="true" />
-                  Bidding closes in <strong>{countdown.digits}</strong>
+                  5:00 PM Reveal Countdown in <strong>{formatHMS(msToFivePm)}</strong>
                 </span>
                 <span>
-                  <strong>{currentStandings.length}</strong> brand{currentStandings.length === 1 ? '' : 's'} actively bidding
+                  <strong>{currentStandings.length}</strong> / {slotsLimit} slots active
                 </span>
               </div>
               <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -376,15 +441,30 @@ export function DiscoverPage() {
                 </Link>
               </div>
             </section>
+          ) : viewMode === 'next' && revealPhase === 'countdown' ? (
+            <section className="reveal-countdown-card" aria-label="Grand reveal countdown">
+              <span className="reveal-countdown-badge">
+                <Sparkles size={14} aria-hidden="true" />
+                Grand Reveal Starting
+              </span>
+              <h3 style={{ margin: 0, fontSize: 'clamp(22px, 2.5vw, 30px)', color: '#fff' }}>
+                Revealing Next {slotsLimit} Brands In…
+              </h3>
+              <div className="reveal-countdown-digits">
+                00:{String(countdownSec).padStart(2, '0')}
+              </div>
+              <div className="reveal-progress-track">
+                <div className="reveal-progress-fill" style={{ width: `${countdownProgress}%` }} />
+              </div>
+              <p style={{ color: 'rgba(255,255,255,0.82)', fontSize: 14.5, margin: '0 auto', maxWidth: '46ch' }}>
+                Taiyaar ho jaiye! Countdown 0 hote hi firecrackers celebration ke saath kal ki Top {slotsLimit} emerging brands reveal hongi.
+              </p>
+            </section>
           ) : !filtered.length ? (
             <EmptyState
               icon={Sparkles}
-              title={viewMode === 'next' ? 'Next day lineup is being finalized.' : 'No brands here yet.'}
-              description={
-                viewMode === 'next'
-                  ? 'No auction bids recorded for the upcoming showcase yet. Check back soon or explore today’s live drops!'
-                  : 'Try a different keyword, city, or category to explore all live EarlyStage drops.'
-              }
+              title={viewMode === 'next' ? 'No matching brands in Next 20.' : 'No brands here yet.'}
+              description="Try a different keyword or category, or explore Today’s 20 showcase."
               action={
                 <button
                   type="button"
@@ -396,7 +476,27 @@ export function DiscoverPage() {
               }
             />
           ) : (
-            <>
+            <div
+              key={viewMode === 'next' ? `next-reveal-${revealReplayKey}` : 'today-drops'}
+              className={viewMode === 'next' ? 'drops-reveal-anim' : ''}
+            >
+              {viewMode === 'next' && (
+                <div className="reveal-celebration-bar">
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+                    <Sparkles size={16} color="#b45309" aria-hidden="true" />
+                    Tomorrow’s Top {filtered.length} brands revealed — strictly capped at {slotsLimit} slots!
+                  </span>
+                  <button
+                    type="button"
+                    className="replay-fx-btn"
+                    onClick={triggerFireworks}
+                  >
+                    <Sparkles size={13} aria-hidden="true" />
+                    Replay fireworks (15s)
+                  </button>
+                </div>
+              )}
+
               {showPodium && king && (
                 <div className="podium">
                   <div className="podium-king">
@@ -424,12 +524,12 @@ export function DiscoverPage() {
                   ))}
                 </div>
               )}
-            </>
+            </div>
           )}
         </div>
       </section>
 
-      {/* Services Preview Band on Landing Page */}
+      {/* Services Preview Band */}
       <section className="svc-teaser" aria-label="EarlyStage services">
         <div>
           <span className="kicker" style={{ color: '#7a580e', marginBottom: 8 }}>

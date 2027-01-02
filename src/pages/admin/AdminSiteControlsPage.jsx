@@ -13,9 +13,11 @@ const DEFAULT_MSG =
 
 const CLOCK_PRESETS = [
   { id: 'live', label: 'Real Time (Live IST)', tone: 'primary' },
-  { id: 'bidding_open', label: 'Bidding Open (11:30 AM IST)', tone: '' },
-  { id: 'ending_soon', label: 'Ending Soon (3:55 PM IST)', tone: '' },
-  { id: 'bidding_over', label: 'Bidding Over → Reveal Next 20 (5:00 PM IST)', tone: '' },
+  { id: 'bidding_open', label: 'Bidding Open (11:30 AM)', tone: '' },
+  { id: 'pre_reveal', label: 'Pre-Reveal Locked (4:30 PM)', tone: '' },
+  { id: 'reveal_countdown', label: '5:00 PM · 1-Min Countdown', tone: '' },
+  { id: 'reveal_10s', label: '5:00:50 PM · Boom in 10s!', tone: '' },
+  { id: 'bidding_over', label: '5:05 PM · Next 20 Revealed', tone: '' },
   { id: 'sub_hour', label: '−1 Hour', tone: '' },
   { id: 'add_hour', label: '+1 Hour', tone: '' },
   { id: 'add_6h', label: '+6 Hours', tone: '' },
@@ -290,8 +292,8 @@ export function AdminSiteControlsPage() {
             }}
           >
             <strong style={{ color: 'var(--ap-ink)' }}>Testing tip:</strong>
-            <span>• Click <b>Bidding Open</b> above → go to Homepage → toggle <b>Next 20</b> to see the live bidding notice.</span>
-            <span>• Click <b>Bidding Over</b> above → Homepage <b>Next 20</b> immediately reveals the ranked podium!</span>
+            <span>• Click <b>Bidding Open (11:30 AM)</b> or <b>Pre-Reveal Locked (4:30 PM)</b> → <b>Next 20</b> stays locked with countdown to 5:00 PM IST.</span>
+            <span>• Click <b>5:00:50 PM · Boom in 10s!</b> → jump to Homepage <b>Next 20</b> to watch the final countdown explode into <b>15s fireworks + staggered Top 20 reveal!</b></span>
             <span>• Remember to click <b>Real Time (Live IST)</b> after testing.</span>
           </div>
         </section>

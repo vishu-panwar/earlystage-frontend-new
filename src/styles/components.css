@@ -262,6 +262,115 @@
   gap: 6px;
 }
 
+/* 5:00 PM -> 5:01 PM Dramatic 1-Minute Reveal Countdown */
+.reveal-countdown-card {
+  max-width: 720px;
+  margin: 28px auto 12px;
+  padding: 42px 28px;
+  text-align: center;
+  background: radial-gradient(circle at top, #1f44b5 0%, #0d1a3a 62%, #091228 100%);
+  color: #ffffff;
+  border-radius: 26px;
+  border: 2px solid rgba(255, 212, 59, 0.55);
+  box-shadow: 0 22px 54px rgba(13, 26, 58, 0.34), 0 0 44px rgba(255, 212, 59, 0.22);
+  position: relative;
+  overflow: hidden;
+}
+
+.reveal-countdown-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: rgba(255, 212, 59, 0.18);
+  border: 1px solid rgba(255, 212, 59, 0.55);
+  color: #ffd43b;
+  font-size: 12px;
+  font-weight: 780;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.reveal-countdown-digits {
+  font-size: clamp(54px, 9vw, 88px);
+  font-weight: 860;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: #ffda55;
+  text-shadow: 0 0 32px rgba(255, 218, 85, 0.55);
+  font-variant-numeric: tabular-nums;
+  margin: 8px 0 12px;
+  animation: esCountdownPulse 1s ease-in-out infinite;
+}
+
+@keyframes esCountdownPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+.reveal-progress-track {
+  max-width: 360px;
+  height: 8px;
+  margin: 18px auto 14px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.reveal-progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #ffda55, #ff9f1c);
+  transition: width 0.5s linear;
+}
+
+.reveal-celebration-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  margin: 8px 0 16px;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #fff6cf, #eef4ff);
+  border: 1px solid #f0d78c;
+  font-size: 13.5px;
+  font-weight: 680;
+  color: #0f1829;
+}
+
+.replay-fx-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 99px;
+  border: 1px solid #d4a418;
+  background: #ffda55;
+  color: #16181d;
+  font-size: 12.5px;
+  font-weight: 760;
+  cursor: pointer;
+}
+
+.drops-reveal-anim .drop-card {
+  animation: esRevealPop 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes esRevealPop {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .search-box {
   position: relative;
   display: flex;
