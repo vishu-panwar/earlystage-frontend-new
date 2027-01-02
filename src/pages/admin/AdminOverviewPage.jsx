@@ -17,6 +17,7 @@ import {
   Package,
   Radio,
   ReceiptText,
+  RefreshCw,
   RotateCcw,
   ShieldCheck,
   ShoppingBag,
@@ -85,52 +86,68 @@ function formatDateTime(ms) {
 }
 
 export function AdminOverviewPage() {
-  const { refreshTick } = useOutletContext() || {}
+  const { adminStats: layoutStats, refreshTick } = useOutletContext() || {}
   const { now, windowInfo, applications } = useMarketplace()
   const [period, setPeriod] = useState(7)
   const [metric, setMetric] = useState('GMV')
   const [stats, setStats] = useState(null)
   const [analytics, setAnalytics] = useState(null)
+  const [loadError, setLoadError] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [retryTick, setRetryTick] = useState(0)
   const [dayModal, setDayModal] = useState(null)
 
   const countdown = formatClockCountdown(now)
+  const effectiveStats = stats || layoutStats || null
 
   useEffect(() => {
     let active = true
-    Promise.all([fetchAdminStatsApi(), fetchAdminAnalyticsApi(period)])
-      .then(([s, a]) => {
+    Promise.allSettled([fetchAdminStatsApi(), fetchAdminAnalyticsApi(period)])
+      .then(([sRes, aRes]) => {
         if (!active) return
-        setStats(s)
-        setAnalytics(a)
+        const errs = []
+        if (sRes.status === 'fulfilled') {
+          setStats(sRes.value)
+        } else {
+          errs.push(sRes.reason?.response?.data?.error || 'Could not load live stats.')
+        }
+        if (aRes.status === 'fulfilled') {
+          setAnalytics(aRes.value)
+        } else {
+          errs.push(aRes.reason?.response?.data?.error || 'Could not load trend analytics.')
+        }
+        setLoadError(errs.join(' '))
       })
-      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false)
+      })
     return () => {
       active = false
     }
-  }, [period, refreshTick])
+  }, [period, refreshTick, retryTick])
 
-  const u = stats?.users || {
+  const u = effectiveStats?.users || {
     total: 0, brands: 0, customers: 0, admins: 0,
     suspended: 0, erasureRequested: 0, consentGranted: 0,
   }
-  const p = stats?.platform || {
+  const p = effectiveStats?.platform || {
     pendingListings: 0, liveListings: 0, totalListings: 0,
     openEnquiries: 0, openGrievances: 0, auditEvents: 0,
   }
-  const c = stats?.commerce || {
+  const c = effectiveStats?.commerce || {
     totalOrders: 0, placedOrders: 0, totalGmv: 0,
     registryBrands: 0, verifiedBrands: 0, brandsWithPayment: 0, brandsWithShipping: 0,
   }
-  const e = stats?.economy || {
+  const e = effectiveStats?.economy || {
     totalTokensCirculating: 0, totalTokensLocked: 0, activeBidsToday: 0,
     auctionOpen: false, topBidToday: 0, cutoffBidToday: 0,
   }
-  const g = stats?.growth || { newCourseRequests: 0, totalLeads: 0 }
-  const sys = stats?.system || { dbConnected: false, smtpConfigured: false, googleMode: 'disabled' }
+  const g = effectiveStats?.growth || { newCourseRequests: 0, totalLeads: 0 }
+  const sys = effectiveStats?.system || null
 
   const currentSeries = analytics?.current || []
   const previousSeries = analytics?.previous || []
-  const totals = analytics?.totals || { GMV: c.totalGmv, Orders: c.totalOrders, Users: u.total, Billing: stats?.billing?.totalBilled || 0 }
+  const totals = analytics?.totals || { GMV: c.totalGmv, Orders: c.totalOrders, Users: u.total, Billing: effectiveStats?.billing?.totalBilled || 0 }
   const prevTotals = analytics?.previousTotals || { GMV: 0, Orders: 0, Users: 0, Billing: 0 }
 
   const activeMetricMeta = METRICS.find((m) => m.key === metric) || METRICS[0]
@@ -190,6 +207,40 @@ export function AdminOverviewPage() {
           </button>
         </div>
       </div>
+
+      {loadError && (
+        <div
+          role="alert"
+          style={{
+            marginBottom: 16,
+            padding: '12px 16px',
+            borderRadius: 12,
+            background: '#fef0ee',
+            border: '1px solid #fecdca',
+            color: '#b42318',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+            flexWrap: 'wrap',
+            fontSize: 13,
+            fontWeight: 620,
+          }}
+        >
+          <span>{loadError}</span>
+          <button
+            type="button"
+            className="ap-btn ap-btn-sm"
+            onClick={() => {
+              setLoading(true)
+              setLoadError('')
+              setRetryTick((t) => t + 1)
+            }}
+          >
+            <RefreshCw size={13} /> Retry
+          </button>
+        </div>
+      )}
 
       {/* 4 Sparkline KPI Cards */}
       <section className="ap-metrics-grid" aria-label="Trend metrics">
@@ -465,9 +516,9 @@ export function AdminOverviewPage() {
             <h2>Recent orders ({c.totalOrders})</h2>
             <Link to="/admin/orders" className="ap-btn ap-btn-sm">View all</Link>
           </div>
-          {stats?.recentOrders?.length ? (
+          {effectiveStats?.recentOrders?.length ? (
             <div className="ap-need-list">
-              {stats.recentOrders.slice(0, 5).map((ord) => (
+              {effectiveStats.recentOrders.slice(0, 5).map((ord) => (
                 <Link key={ord.id} to="/admin/orders" className="ap-need-item">
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <strong style={{ display: 'block' }}>#{ord.orderCode} · {ord.brandName}</strong>
@@ -535,9 +586,9 @@ export function AdminOverviewPage() {
           </h2>
           <Link to="/admin/backups" className="ap-btn ap-btn-sm">Backups &amp; full log</Link>
         </div>
-        {stats?.recentLogs?.length ? (
+        {effectiveStats?.recentLogs?.length ? (
           <div className="ap-need-list">
-            {stats.recentLogs.slice(0, 5).map((log) => (
+            {effectiveStats.recentLogs.slice(0, 5).map((log) => (
               <div key={log.id} className="ap-need-item" style={{ flexWrap: 'wrap' }}>
                 <span className="ap-glyph blue"><ShieldCheck size={15} /></span>
                 <div style={{ flex: 1, minWidth: 180 }}>
@@ -559,16 +610,16 @@ export function AdminOverviewPage() {
       <div className="ap-systembar">
         <span className="ap-sys-part"><Radio size={15} color="var(--ap-blue)" /> System status</span>
         <span className="ap-sys-part">
-          <i className={`ap-sys-dot ${sys.dbConnected ? '' : 'red'}`} />
-          MongoDB {sys.dbConnected ? 'connected' : 'offline'}
+          <i className={`ap-sys-dot ${!sys ? 'amber' : sys.dbConnected ? '' : 'red'}`} />
+          {!sys ? (loading ? 'Checking MongoDB…' : 'Status unavailable') : `MongoDB ${sys.dbConnected ? 'connected' : 'offline'}`}
         </span>
         <span className="ap-sys-part">
-          <i className={`ap-sys-dot ${sys.smtpConfigured ? '' : 'amber'}`} />
-          SMTP {sys.smtpConfigured ? 'live' : 'preview'}
+          <i className={`ap-sys-dot ${!sys ? 'amber' : sys.smtpConfigured ? '' : 'amber'}`} />
+          {!sys ? 'SMTP checking…' : `SMTP ${sys.smtpConfigured ? 'live' : 'preview'}`}
         </span>
         <span className="ap-sys-part">
-          <i className={`ap-sys-dot ${sys.googleMode !== 'disabled' ? '' : 'amber'}`} />
-          OAuth ({sys.googleMode})
+          <i className={`ap-sys-dot ${!sys ? 'amber' : sys.googleMode !== 'disabled' ? '' : 'amber'}`} />
+          {!sys ? 'OAuth checking…' : `OAuth (${sys.googleMode})`}
         </span>
         <span className="ap-sys-part">
           <i className={`ap-sys-dot ${windowInfo.open ? '' : 'amber'}`} />

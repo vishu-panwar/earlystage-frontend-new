@@ -9,6 +9,7 @@ export function AdminAnalyticsPage() {
   const [period, setPeriod] = useState(30)
   const [data, setData] = useState(null)
   const [loadedKey, setLoadedKey] = useState('')
+  const [error, setError] = useState('')
 
   const reqKey = `${period}-${refreshTick || 0}`
   const loading = loadedKey !== reqKey
@@ -17,9 +18,13 @@ export function AdminAnalyticsPage() {
     let active = true
     fetchAdminAnalyticsApi(period)
       .then((res) => {
-        if (active) setData(res)
+        if (!active) return
+        setData(res)
+        setError('')
       })
-      .catch(() => {})
+      .catch((err) => {
+        if (active) setError(err?.response?.data?.error || 'Could not load analytics report.')
+      })
       .finally(() => {
         if (active) setLoadedKey(reqKey)
       })
@@ -66,6 +71,24 @@ export function AdminAnalyticsPage() {
           </button>
         </div>
       </div>
+
+      {error && (
+        <div
+          role="alert"
+          style={{
+            marginBottom: 16,
+            padding: '12px 16px',
+            borderRadius: 12,
+            background: '#fef0ee',
+            border: '1px solid #fecdca',
+            color: '#b42318',
+            fontSize: 13,
+            fontWeight: 620,
+          }}
+        >
+          {error}
+        </div>
+      )}
 
       <section className="ap-metrics-grid">
         <div className="ap-metric-card">
