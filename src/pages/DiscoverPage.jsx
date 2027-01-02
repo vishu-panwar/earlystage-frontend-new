@@ -766,10 +766,16 @@ export function DiscoverPage() {
 
               {showPodium && king && (
                 <div className="es-dcard-podium">
-                  <DropCard product={king} podium displayRank={1} />
-                  {runners.map((p, idx) => (
-                    <DropCard key={p.id} product={p} podium displayRank={idx + 2} />
-                  ))}
+                  <div className="es-dcard-podium-king">
+                    <DropCard product={king} podium displayRank={1} />
+                  </div>
+                  {runners.length > 0 && (
+                    <div className="es-dcard-podium-runners">
+                      {runners.map((p, idx) => (
+                        <DropCard key={p.id} product={p} podium displayRank={idx + 2} />
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 

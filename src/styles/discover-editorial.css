@@ -113,7 +113,6 @@
   max-width: 540px;
   height: auto;
   display: block;
-  mix-blend-mode: multiply;
   transform: rotate(-3deg);
   filter: drop-shadow(0 13px 14px rgba(112, 64, 0, 0.08));
   transition: transform 0.5s var(--ease-out);
@@ -125,11 +124,23 @@
 
 /* ---------- New Landscape DropCard (.es-dcard) ---------- */
 .es-dcard-podium {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(15px, 1.75vw, 26px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 50px;
   margin: 68px 0 0;
-  align-items: start;
+}
+
+.es-dcard-podium-king {
+  width: min(100%, 470px);
+}
+
+.es-dcard-podium-runners {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 440px));
+  justify-content: center;
+  gap: clamp(16px, 2vw, 28px);
+  width: 100%;
 }
 
 .es-dcard-grid {
@@ -450,35 +461,25 @@ a.es-dcard-title:hover {
   white-space: nowrap;
 }
 
-/* Podium winners (#2 left, #1 center gold w/ 3D crown, #3 right) */
+/* Podium winners (#1 centered row 1, #2 & #3 centered row 2) */
 .es-dcard.win {
   --edge: #c4ccd6;
   --tint: #edf1f6;
   --text: #414d5c;
-  margin-top: 26px;
-  height: auto;
+  margin-top: 0;
+  height: 100%;
 }
 
 .es-dcard.place1 {
   --edge: #f4bb26;
   --tint: #ffe492;
   --text: #70400a;
-  grid-column: 2;
-  grid-row: 1;
-  margin-top: 0;
-}
-
-.es-dcard.place2 {
-  grid-column: 1;
-  grid-row: 1;
 }
 
 .es-dcard.place3 {
   --edge: #dea17f;
   --tint: #ffdbc5;
   --text: #854425;
-  grid-column: 3;
-  grid-row: 1;
 }
 
 .es-dcard.place1 .es-dcard-pic {
@@ -534,7 +535,6 @@ a.es-dcard-title:hover {
   transform: translateX(-50%);
   z-index: 3;
   clip-path: inset(0 0 18% 0);
-  mix-blend-mode: multiply;
   pointer-events: none;
 }
 
@@ -1487,15 +1487,11 @@ a.es-dcard-title:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .es-disc-founder-tile {
-    grid-column: 1 / -1;
-    flex-direction: row;
-    text-align: left;
-    padding: 22px 24px;
-    gap: 20px;
+    padding: 20px 14px;
+    gap: 10px;
   }
   .es-disc-founder-tile img {
-    width: 112px;
-    flex-shrink: 0;
+    width: min(72%, 155px);
   }
   .es-disc-last-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1537,25 +1533,15 @@ a.es-dcard-title:hover {
 
 @media (max-width: 870px) {
   .es-dcard-podium {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-top: 66px;
+    gap: 38px;
+    margin-top: 62px;
   }
-  .es-dcard.place1 {
-    grid-column: 1 / -1;
-    grid-row: 1;
+  .es-dcard-podium-king {
     width: min(100%, 420px);
-    justify-self: center;
-    margin-top: 0;
   }
-  .es-dcard.place2 {
-    grid-column: 1;
-    grid-row: 2;
-    margin-top: 18px;
-  }
-  .es-dcard.place3 {
-    grid-column: 2;
-    grid-row: 2;
-    margin-top: 18px;
+  .es-dcard-podium-runners {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
   .es-disc-registry,
   .es-disc-course,
@@ -1748,11 +1734,25 @@ a.es-dcard-title:hover {
   .es-disc-founder-tile {
     flex-direction: column;
     text-align: center;
-    padding: 20px 16px;
-    gap: 10px;
+    padding: 16px 10px;
+    gap: 8px;
   }
   .es-disc-founder-tile img {
-    width: min(60%, 160px);
+    width: min(82%, 124px);
+    max-height: 110px;
+  }
+  .es-disc-founder-tile h3 {
+    font-size: 16.5px;
+    line-height: 1.15;
+  }
+  .es-disc-founder-tile p {
+    font-size: 12px;
+    line-height: 1.38;
+  }
+  .es-disc-founder-tile .btn-sm {
+    padding: 7px 12px;
+    font-size: 12px;
+    margin-top: 10px !important;
   }
   .es-disc-section-lead {
     position: relative;
