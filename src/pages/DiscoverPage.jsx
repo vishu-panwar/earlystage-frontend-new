@@ -14,12 +14,14 @@ import { DropCard } from '../components/common/DropCard'
 import { EmptyState } from '../components/common/EmptyState'
 import { useMarketplace } from '../hooks/useMarketplace'
 import { useServices } from '../hooks/useServices'
+import { useSiteConfig } from '../context/siteConfigStore'
 import { CATEGORIES, SORT_OPTIONS, TOPIC_LABELS } from '../utils/constants'
 import { filterAndSortDrops } from '../utils/helpers'
 
 export function DiscoverPage() {
   const { activeDrops } = useMarketplace()
   const { services } = useServices()
+  const { site, auctionRules } = useSiteConfig()
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState(CATEGORIES[0])
   const [sort, setSort] = useState(SORT_OPTIONS[0])
@@ -104,29 +106,33 @@ export function DiscoverPage() {
         <div className="hero-copy">
           <a href="#launches" className="auction-pill">
             <span className="live-dot" aria-hidden="true" />
-            <span>Daily showcase</span>
+            <span>{site?.eyebrow || 'Daily showcase'}</span>
             <span className="auction-pill-divider" aria-hidden="true" />
             <span className="auction-pill-meta">
-              20 emerging brands every day
+              {auctionRules?.slots || 20} emerging brands every day
             </span>
             <ArrowRight size={14} aria-hidden="true" />
           </a>
 
-          <h1>
-            20 brands a day.
-            <br />
-            <em>
-              60 days to shop<span className="hero-dot">.</span>
-            </em>
-          </h1>
+          {site?.title && site.title !== '20 brands a day. 60 days to shop.' ? (
+            <h1>{site.title}</h1>
+          ) : (
+            <h1>
+              20 brands a day.
+              <br />
+              <em>
+                60 days to shop<span className="hero-dot">.</span>
+              </em>
+            </h1>
+          )}
 
           <p className="hero-lead">
-            Discover India’s newest brands before they’re gone.
+            {site?.body || 'Discover India’s newest brands before they’re gone.'}
           </p>
 
           <div className="hero-actions">
             <a href="#launches" className="btn btn-lg">
-              Shop the drops
+              {site?.cta || 'Shop the drops'}
               <ArrowDown size={17} strokeWidth={2.4} aria-hidden="true" />
             </a>
             <Link to="/how" className="text-link">
@@ -137,7 +143,7 @@ export function DiscoverPage() {
 
         <div className="hero-visual">
           <img
-            src="/hero.webp"
+            src={site?.hero || '/hero.webp'}
             width="1536"
             height="1024"
             fetchPriority="high"

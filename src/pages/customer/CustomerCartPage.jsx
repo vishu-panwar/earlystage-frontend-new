@@ -1,6 +1,7 @@
-import { ArrowLeft, ArrowRight, Crown, Info, MapPin, Minus, Pencil, Plus, ShoppingCart, Trash2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Crown, Info, MapPin, Minus, Pencil, Plus, ShoppingCart, Tag, Trash2, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { validateCouponApi } from '../../api/adminProApi'
 import { billingApi } from '../../api/billingApi'
 import { CustomerModal } from '../../components/customer/CustomerModal'
 import { useAuth } from '../../hooks/useAuth'
@@ -36,6 +37,10 @@ export function CustomerCartPage() {
   const [stateName, setStateName] = useState('')
   const [pincode, setPincode] = useState('')
   const [note, setNote] = useState('')
+  const [couponInput, setCouponInput] = useState('')
+  const [appliedCoupon, setAppliedCoupon] = useState(null)
+  const [couponMsg, setCouponMsg] = useState('')
+  const [checkingCoupon, setCheckingCoupon] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [savingAddr, setSavingAddr] = useState(false)
   const [error, setError] = useState('')
@@ -67,7 +72,26 @@ export function CustomerCartPage() {
 
   const hasPhysical = cartItems.some((item) => item.itemKind !== 'service')
   const distinctBrands = new Set(cartItems.map((i) => i.brandName)).size
-  const grandTotal = cartGrandTotal || cartSubtotal + cartShipping
+  const couponDiscount = appliedCoupon ? Math.min(appliedCoupon.discount, cartSubtotal) : 0
+  const grandTotal = Math.max(0, (cartGrandTotal || cartSubtotal + cartShipping) - couponDiscount)
+
+  const handleApplyCoupon = async () => {
+    const code = couponInput.trim().toUpperCase()
+    if (!code) return
+    setCheckingCoupon(true)
+    setCouponMsg('')
+    try {
+      const res = await validateCouponApi(code, cartSubtotal)
+      setAppliedCoupon(res.coupon)
+      setCouponMsg(`Applied ${res.coupon.code} — saving ${formatMoney(res.coupon.discount)}!`)
+      showToast(`Coupon ${res.coupon.code} applied!`, 'success')
+    } catch (err) {
+      setAppliedCoupon(null)
+      setCouponMsg(err.response?.data?.error || 'Invalid coupon code.')
+    } finally {
+      setCheckingCoupon(false)
+    }
+  }
 
   const savedAddressText = [address, city, stateName, pincode].filter(Boolean).join(', ')
 
@@ -105,7 +129,10 @@ export function CustomerCartPage() {
         city: city.trim(),
         pincode: pincode.trim(),
         note: note.trim(),
+        couponCode: appliedCoupon?.code || '',
       })
+      setAppliedCoupon(null)
+      setCouponInput('')
       setCheckoutOpen(false)
       navigate('/customer/orders')
     } catch (err) {
@@ -307,6 +334,54 @@ export function CustomerCartPage() {
                 <span style={{ color: 'var(--cp-green)', fontWeight: 650 }}>EarlyStage Fee</span>
                 <strong style={{ color: 'var(--cp-green)' }}>₹0 (0%)</strong>
               </div>
+
+              <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px dashed var(--cp-line)' }}>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  <input
+                    type="text"
+                    placeholder="Coupon code (e.g. WELCOME10)"
+                    value={couponInput}
+                    disabled={Boolean(appliedCoupon)}
+                    onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                    aria-label="Coupon code"
+                    style={{ flex: 1, minWidth: 0, padding: '8px 11px', fontSize: 13 }}
+                  />
+                  {appliedCoupon ? (
+                    <button
+                      type="button"
+                      className="cp-btn sm"
+                      onClick={() => {
+                        setAppliedCoupon(null)
+                        setCouponInput('')
+                        setCouponMsg('')
+                      }}
+                    >
+                      <X size={13} /> Clear
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="cp-btn sm"
+                      disabled={checkingCoupon || !couponInput.trim()}
+                      onClick={handleApplyCoupon}
+                    >
+                      <Tag size={13} /> {checkingCoupon ? '…' : 'Apply'}
+                    </button>
+                  )}
+                </div>
+                {couponMsg && (
+                  <small style={{ display: 'block', marginTop: 5, color: appliedCoupon ? 'var(--cp-green)' : '#b42318', fontWeight: 620 }}>
+                    {couponMsg}
+                  </small>
+                )}
+              </div>
+
+              {couponDiscount > 0 && (
+                <div className="cp-split">
+                  <span style={{ color: 'var(--cp-green)', fontWeight: 650 }}>Coupon ({appliedCoupon.code})</span>
+                  <strong style={{ color: 'var(--cp-green)' }}>−{formatMoney(couponDiscount)}</strong>
+                </div>
+              )}
 
               <hr className="cp-hr" />
 

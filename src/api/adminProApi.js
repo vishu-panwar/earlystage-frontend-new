@@ -140,6 +140,26 @@ export async function validateCouponApi(code, subtotal) {
   return data
 }
 
+export async function searchAdminProApi(q) {
+  const { data } = await api.get('/admin/pro/search', { params: { q } })
+  return data.results || []
+}
+
+export async function createAdminServiceApi(payload) {
+  const { data } = await api.post('/admin/pro/services', payload)
+  return data.service
+}
+
+export async function updateAdminServiceApi(id, payload) {
+  const { data } = await api.patch(`/admin/pro/services/${id}`, payload)
+  return data.service
+}
+
+export async function deleteAdminServiceApi(id) {
+  const { data } = await api.delete(`/admin/pro/services/${id}`)
+  return data
+}
+
 export function downloadCsvFile(filename, headers, rows) {
   const escapeCell = (val) => {
     const s = String(val ?? '').replace(/\r?\n/g, ' ')

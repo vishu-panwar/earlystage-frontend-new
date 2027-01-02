@@ -9,8 +9,9 @@ import {
   ShoppingCart,
   Truck,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { commerceApi } from '../../api/commerceApi'
 import { CustomerModal } from '../../components/customer/CustomerModal'
 import { CustomerProductModal } from '../../components/customer/CustomerProductModal'
 import { useCart } from '../../hooks/useCart'
@@ -38,12 +39,34 @@ function stepIndexFor(status) {
 
 export function CustomerOrdersPage() {
   const { customerOrders, cartCount, cancelOrder, addToCart } = useCart()
-  const { findProduct } = useMarketplace()
+  const { findProduct, showToast } = useMarketplace()
   const navigate = useNavigate()
   const [statusFilter, setStatusFilter] = useState('All')
   const [selectedOrder, setSelectedOrder] = useState(null)
   const [selectedProduct, setSelectedProduct] = useState(null)
   const [cancelTarget, setCancelTarget] = useState(null)
+  const [returnsMap, setReturnsMap] = useState({})
+  const [returnTarget, setReturnTarget] = useState(null)
+  const [returnReason, setReturnReason] = useState('')
+  const [returnBusy, setReturnBusy] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    commerceApi
+      .getMyReturns()
+      .then((rows) => {
+        if (!active) return
+        const map = {}
+        rows.forEach((r) => {
+          map[r.orderId] = r
+        })
+        setReturnsMap(map)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [customerOrders.length])
 
   const filtered = customerOrders.filter((o) => {
     if (statusFilter === 'All') return true
@@ -257,6 +280,14 @@ export function CustomerOrdersPage() {
               <strong>{formatMoney(selectedOrder.taxAmount)}</strong>
             </div>
           )}
+          {Number(selectedOrder.discount) > 0 && (
+            <div className="cp-split">
+              <span style={{ color: 'var(--cp-green)' }}>
+                Coupon {selectedOrder.couponCode ? `(${selectedOrder.couponCode})` : ''}
+              </span>
+              <strong style={{ color: 'var(--cp-green)' }}>−{formatMoney(selectedOrder.discount)}</strong>
+            </div>
+          )}
           <div className="cp-split">
             <span>Total</span>
             <strong>{formatMoney(selectedOrder.total)}</strong>
@@ -311,6 +342,16 @@ export function CustomerOrdersPage() {
             </a>
           )}
 
+          {selectedOrder.status === 'Delivered' && returnsMap[selectedOrder.id] && (
+            <div className="cp-notice" style={{ marginTop: 10 }}>
+              <Info size={17} aria-hidden="true" />
+              <span>
+                Return <b>{returnsMap[selectedOrder.id].returnCode}</b>: <b>{returnsMap[selectedOrder.id].status}</b>
+                {returnsMap[selectedOrder.id].decisionNote ? ` · ${returnsMap[selectedOrder.id].decisionNote}` : ''}
+              </span>
+            </div>
+          )}
+
           <div className="cp-btns cp-form-actions">
             {selectedOrder.status === 'Placed' ? (
               <button
@@ -325,10 +366,26 @@ export function CustomerOrdersPage() {
                 Cancel order
               </button>
             ) : (
-              <button type="button" className="cp-btn" onClick={() => handleBuyAgain(selectedOrder)}>
-                <RotateCcw size={15} aria-hidden="true" />
-                Buy again
-              </button>
+              <>
+                {selectedOrder.status === 'Delivered' && !returnsMap[selectedOrder.id] && (
+                  <button
+                    type="button"
+                    className="cp-btn"
+                    onClick={() => {
+                      const target = selectedOrder
+                      setSelectedOrder(null)
+                      setReturnReason('')
+                      setReturnTarget(target)
+                    }}
+                  >
+                    Request return
+                  </button>
+                )}
+                <button type="button" className="cp-btn" onClick={() => handleBuyAgain(selectedOrder)}>
+                  <RotateCcw size={15} aria-hidden="true" />
+                  Buy again
+                </button>
+              </>
             )}
             {selectedOrder.status !== 'Cancelled' && (
               <button
@@ -364,6 +421,49 @@ export function CustomerOrdersPage() {
               Cancel order
             </button>
           </div>
+        </CustomerModal>
+      )}
+
+      {returnTarget && (
+        <CustomerModal title={`Request return · #${returnTarget.orderCode}`} onClose={() => setReturnTarget(null)}>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault()
+              setReturnBusy(true)
+              try {
+                const created = await commerceApi.requestReturn(returnTarget.id, returnReason.trim())
+                setReturnsMap((prev) => ({ ...prev, [returnTarget.id]: created }))
+                setReturnTarget(null)
+                showToast(`Return request ${created.returnCode} submitted.`, 'success')
+              } catch (err) {
+                showToast(err.response?.data?.error || 'Could not submit return request.', 'error')
+              } finally {
+                setReturnBusy(false)
+              }
+            }}
+          >
+            <p style={{ fontSize: 13.5, marginBottom: 10 }}>
+              Describe the issue with your order from <b>{returnTarget.brandName}</b>. EarlyStage Support reviews every claim.
+            </p>
+            <textarea
+              rows={3}
+              required
+              minLength={5}
+              maxLength={500}
+              placeholder="e.g. Packaging arrived damaged / wrong item received…"
+              value={returnReason}
+              onChange={(e) => setReturnReason(e.target.value)}
+              style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid #dce0e7', fontSize: 13.5 }}
+            />
+            <div className="cp-btns cp-form-actions">
+              <button type="button" className="cp-btn" onClick={() => setReturnTarget(null)}>
+                Cancel
+              </button>
+              <button type="submit" className="cp-btn primary" disabled={returnBusy}>
+                {returnBusy ? 'Submitting…' : 'Submit return request'}
+              </button>
+            </div>
+          </form>
         </CustomerModal>
       )}
 

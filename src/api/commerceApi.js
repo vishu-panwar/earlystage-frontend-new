@@ -25,6 +25,12 @@ export const commerceApi = {
   cancelOrder(id) {
     return api.patch(`/orders/${id}/cancel`).then((r) => r.data.order)
   },
+  getMyReturns() {
+    return api.get('/orders/returns/mine').then((r) => r.data.returns || [])
+  },
+  requestReturn(orderId, reason) {
+    return api.post(`/orders/${orderId}/return`, { reason }).then((r) => r.data.returnRequest)
+  },
   getBrandOrders() {
     return api.get('/orders/brand').then((r) => r.data.orders || [])
   },

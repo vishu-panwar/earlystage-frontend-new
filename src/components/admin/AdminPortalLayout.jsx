@@ -36,6 +36,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { fetchAdminStatsApi } from '../../api/adminApi'
+import { searchAdminProApi } from '../../api/adminProApi'
 import { useAuth } from '../../hooks/useAuth'
 import { useCart } from '../../hooks/useCart'
 import { useMarketplace } from '../../hooks/useMarketplace'
@@ -57,6 +58,7 @@ export function AdminPortalLayout() {
   const [createOpen, setCreateOpen] = useState(false)
   const [modal, setModal] = useState(null) // 'search' | 'alerts' | 'health' | 'account' | null
   const [searchQ, setSearchQ] = useState('')
+  const [liveHits, setLiveHits] = useState([])
   const [stats, setStats] = useState(null)
   const [refreshTick, setRefreshTick] = useState(0)
   const [refreshing, setRefreshing] = useState(false)
@@ -76,6 +78,26 @@ export function AdminPortalLayout() {
   useEffect(() => {
     loadStats()
   }, [loadStats, refreshTick])
+
+  useEffect(() => {
+    if (modal !== 'search' || searchQ.trim().length < 2) {
+      return undefined
+    }
+    let active = true
+    const timer = window.setTimeout(() => {
+      searchAdminProApi(searchQ.trim())
+        .then((rows) => {
+          if (active) setLiveHits(rows || [])
+        })
+        .catch(() => {
+          if (active) setLiveHits([])
+        })
+    }, 200)
+    return () => {
+      active = false
+      window.clearTimeout(timer)
+    }
+  }, [modal, searchQ])
 
   useEffect(() => {
     const onKey = (e) => {
@@ -123,7 +145,7 @@ export function AdminPortalLayout() {
 
       { section: 'Orders & Growth' },
       { to: '/admin/orders', label: 'All Orders', icon: Package, badge: stats?.commerce?.placedOrders ?? openOrders },
-      { to: '/admin/returns', label: 'Returns & Refunds', icon: RotateCcw },
+      { to: '/admin/returns', label: 'Returns & Refunds', icon: RotateCcw, badge: stats?.commerce?.openReturns || 0 },
       { to: '/admin/leads', label: 'All Leads', icon: Inbox },
       { to: '/admin/services', label: 'Service Enquiries', icon: Briefcase, badge: stats?.platform?.openEnquiries ?? openEnquiries },
       { to: '/admin/support', label: 'Support & Grievances', icon: Headset, badge: stats?.platform?.openGrievances || 0 },
@@ -171,7 +193,10 @@ export function AdminPortalLayout() {
     (stats?.platform?.pendingListings || 0) +
     (stats?.platform?.openGrievances || 0) +
     (stats?.commerce?.placedOrders || 0) +
-    (stats?.platform?.openEnquiries || 0)
+    (stats?.commerce?.openReturns || 0) +
+    (stats?.platform?.openEnquiries || 0) +
+    (stats?.growth?.newCourseRequests || 0) +
+    (stats?.users?.erasureRequested || 0)
 
   const sys = stats?.system || { dbConnected: false, smtpConfigured: false, googleMode: 'disabled', uptimeSec: 0 }
 
@@ -412,12 +437,40 @@ export function AdminPortalLayout() {
               <input
                 type="search"
                 autoFocus
-                placeholder="Type page name (e.g. coupons, studio, users, returns)…"
+                placeholder="Search pages, users, orders, brands, SKUs, coupons…"
                 value={searchQ}
-                onChange={(e) => setSearchQ(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value
+                  setSearchQ(val)
+                  if (val.trim().length < 2) setLiveHits([])
+                }}
               />
             </div>
-            <div className="ap-need-list" style={{ maxHeight: 340, overflowY: 'auto' }}>
+            <div className="ap-need-list" style={{ maxHeight: 380, overflowY: 'auto' }}>
+              {liveHits.length > 0 && (
+                <>
+                  <div className="ap-nav-section" style={{ margin: '6px 4px 2px' }}>Live MongoDB Records</div>
+                  {liveHits.map((hit, idx) => (
+                    <button
+                      key={`live-${hit.group}-${idx}`}
+                      type="button"
+                      className="ap-need-item"
+                      style={{ width: '100%', cursor: 'pointer', textAlign: 'left' }}
+                      onClick={() => {
+                        setModal(null)
+                        navigate(hit.to)
+                      }}
+                    >
+                      <span className="ap-pill violet">{hit.group}</span>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <strong style={{ display: 'block', fontSize: 13 }}>{hit.title}</strong>
+                        <span style={{ fontSize: 11.5, color: 'var(--ap-muted)' }}>{hit.sub}</span>
+                      </div>
+                    </button>
+                  ))}
+                  <div className="ap-nav-section" style={{ margin: '10px 4px 2px' }}>Sections</div>
+                </>
+              )}
               {searchMatches.map((item) => {
                 const Icon = item.icon
                 return (
@@ -439,8 +492,8 @@ export function AdminPortalLayout() {
                   </button>
                 )
               })}
-              {searchMatches.length === 0 && (
-                <p style={{ textAlign: 'center', color: 'var(--ap-muted)', padding: 18 }}>No matching sections.</p>
+              {searchMatches.length === 0 && liveHits.length === 0 && (
+                <p style={{ textAlign: 'center', color: 'var(--ap-muted)', padding: 18 }}>No matching sections or records.</p>
               )}
             </div>
           </div>
@@ -467,6 +520,11 @@ export function AdminPortalLayout() {
                 Orders awaiting confirmation
                 <b>{stats?.commerce?.placedOrders ?? openOrders}</b>
               </Link>
+              <Link to="/admin/returns" className="ap-need-item" onClick={() => setModal(null)}>
+                <span className="ap-glyph gold"><RotateCcw size={16} /></span>
+                Returns &amp; refunds pending
+                <b>{stats?.commerce?.openReturns || 0}</b>
+              </Link>
               <Link to="/admin/support" className="ap-need-item" onClick={() => setModal(null)}>
                 <span className="ap-glyph red"><Headset size={16} /></span>
                 Open grievances &amp; escalations
@@ -476,6 +534,16 @@ export function AdminPortalLayout() {
                 <span className="ap-glyph blue"><Briefcase size={16} /></span>
                 Pending service quotes
                 <b>{stats?.platform?.openEnquiries ?? openEnquiries}</b>
+              </Link>
+              <Link to="/admin/course" className="ap-need-item" onClick={() => setModal(null)}>
+                <span className="ap-glyph green"><GraduationCap size={16} /></span>
+                New course requests
+                <b>{stats?.growth?.newCourseRequests || 0}</b>
+              </Link>
+              <Link to="/admin/users" className="ap-need-item" onClick={() => setModal(null)}>
+                <span className="ap-glyph red"><Users size={16} /></span>
+                DPDP erasure requests
+                <b>{stats?.users?.erasureRequested || 0}</b>
               </Link>
             </div>
           </div>

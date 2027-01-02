@@ -13,9 +13,12 @@ import {
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
+  createAdminServiceApi,
+  deleteAdminServiceApi,
   fetchAdminSiteApi,
   publishAdminSiteApi,
   saveAdminSiteDraftApi,
+  updateAdminServiceApi,
 } from '../../api/adminProApi'
 import { useMarketplace } from '../../hooks/useMarketplace'
 
@@ -32,6 +35,7 @@ export function AdminContentPage() {
   const [siteState, setSiteState] = useState(null)
   const [draft, setDraft] = useState(null)
   const [editing, setEditing] = useState(null) // { key, id, title, text, visible }
+  const [svcEdit, setSvcEdit] = useState(null) // { id, title, category, description, image, active }
   const [saving, setSaving] = useState(false)
 
   const load = useCallback(() => {
@@ -148,7 +152,25 @@ export function AdminContentPage() {
         <section className="ap-card">
           <div className="ap-card-head">
             <h2>Live founder services ({siteState.services?.length || 0})</h2>
-            <Link to="/admin/services" className="ap-btn ap-btn-sm">Manage enquiries</Link>
+            <div className="ap-actions">
+              <Link to="/admin/services" className="ap-btn ap-btn-sm">Manage enquiries</Link>
+              <button
+                type="button"
+                className="ap-btn ap-btn-sm ap-btn-primary"
+                onClick={() =>
+                  setSvcEdit({
+                    id: 'new',
+                    title: '',
+                    category: 'development',
+                    description: '',
+                    image: '/services/web.webp',
+                    active: true,
+                  })
+                }
+              >
+                <Plus size={14} /> Add service
+              </button>
+            </div>
           </div>
           <div className="ap-need-list">
             {(siteState.services || []).map((s) => (
@@ -156,9 +178,51 @@ export function AdminContentPage() {
                 <img src={s.image} alt="" className="ap-row-thumb" />
                 <div style={{ flex: 1, minWidth: 200 }}>
                   <strong>{s.title}</strong>
-                  <div style={{ fontSize: 12, color: 'var(--ap-muted)' }}>{s.description}</div>
+                  <div style={{ fontSize: 12, color: 'var(--ap-muted)' }}>
+                    {s.category} · {s.description}
+                  </div>
                 </div>
                 <span className={`ap-pill ${s.active ? 'green' : ''}`}>{s.active ? 'Active' : 'Hidden'}</span>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  <button
+                    type="button"
+                    className="ap-btn ap-btn-sm"
+                    onClick={async () => {
+                      setSaving(true)
+                      try {
+                        await updateAdminServiceApi(s.id, { active: !s.active })
+                        showToast(`${s.title} ${s.active ? 'hidden' : 'activated'}.`, 'info')
+                        load()
+                      } finally {
+                        setSaving(false)
+                      }
+                    }}
+                  >
+                    {s.active ? 'Hide' : 'Enable'}
+                  </button>
+                  <button type="button" className="ap-btn ap-btn-sm" onClick={() => setSvcEdit({ ...s })}>
+                    <Pencil size={13} /> Edit
+                  </button>
+                  <button
+                    type="button"
+                    className="ap-btn ap-btn-sm ap-btn-danger"
+                    aria-label="Delete service"
+                    onClick={async () => {
+                      setSaving(true)
+                      try {
+                        await deleteAdminServiceApi(s.id)
+                        showToast('Service deleted.', 'info')
+                        load()
+                      } catch (err) {
+                        showToast(err.response?.data?.error || 'Could not delete service.', 'error')
+                      } finally {
+                        setSaving(false)
+                      }
+                    }}
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -246,6 +310,75 @@ export function AdminContentPage() {
               </div>
             </section>
           )}
+        </div>
+      )}
+
+      {svcEdit && (
+        <div className="ap-modal-backdrop" onClick={() => setSvcEdit(null)}>
+          <div className="ap-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Service editor">
+            <div className="ap-modal-head">
+              <h2>{svcEdit.id === 'new' ? 'Add founder service' : 'Edit founder service'}</h2>
+              <button type="button" className="ap-icon-btn" onClick={() => setSvcEdit(null)} aria-label="Close">
+                <X size={16} />
+              </button>
+            </div>
+            <form
+              className="ap-form"
+              onSubmit={async (e) => {
+                e.preventDefault()
+                setSaving(true)
+                try {
+                  if (svcEdit.id === 'new') {
+                    await createAdminServiceApi(svcEdit)
+                    showToast('Service created and live in MongoDB.', 'success')
+                  } else {
+                    await updateAdminServiceApi(svcEdit.id, svcEdit)
+                    showToast('Service updated.', 'success')
+                  }
+                  setSvcEdit(null)
+                  load()
+                } catch (err) {
+                  showToast(err.response?.data?.error || 'Could not save service.', 'error')
+                } finally {
+                  setSaving(false)
+                }
+              }}
+            >
+              <div className="ap-field">
+                <label>Service title</label>
+                <input required minLength={3} maxLength={100} value={svcEdit.title} onChange={(e) => setSvcEdit((p) => ({ ...p, title: e.target.value }))} />
+              </div>
+              <div className="ap-dual">
+                <div className="ap-field">
+                  <label>Category</label>
+                  <select value={svcEdit.category} onChange={(e) => setSvcEdit((p) => ({ ...p, category: e.target.value }))}>
+                    {['development', 'automation', 'registration', 'legal', 'branding', 'commerce'].map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="ap-field">
+                  <label>Image URL</label>
+                  <input value={svcEdit.image || ''} placeholder="/services/web.webp" onChange={(e) => setSvcEdit((p) => ({ ...p, image: e.target.value }))} />
+                </div>
+              </div>
+              <div className="ap-field">
+                <label>Description</label>
+                <textarea rows={3} required minLength={10} maxLength={300} value={svcEdit.description} onChange={(e) => setSvcEdit((p) => ({ ...p, description: e.target.value }))} />
+              </div>
+              <label className="ap-toggle-row">
+                <strong>Active on public Services page</strong>
+                <span className="ap-switch">
+                  <input type="checkbox" checked={svcEdit.active !== false} onChange={(e) => setSvcEdit((p) => ({ ...p, active: e.target.checked }))} />
+                  <i />
+                </span>
+              </label>
+              <div className="ap-actions" style={{ justifyContent: 'flex-end' }}>
+                <button type="button" className="ap-btn" onClick={() => setSvcEdit(null)}>Cancel</button>
+                <button type="submit" className="ap-btn ap-btn-primary" disabled={saving}>Save service</button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
 
