@@ -1,6 +1,7 @@
-import { Check, Search, Shield, Trash2, X } from 'lucide-react'
+import { Check, Layers, Search, Shield, Trash2, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { runAdminBulkActionApi } from '../../api/adminProApi'
 import { EmptyState } from '../../components/common/EmptyState'
 import { useMarketplace } from '../../hooks/useMarketplace'
 import { formatMoney } from '../../utils/helpers'
@@ -8,11 +9,12 @@ import { formatMoney } from '../../utils/helpers'
 const STATUS_TABS = ['All', 'Live', 'Eligible', 'Pending', 'Declined', 'Archived']
 
 export function AdminQueuePage({ mode = 'queue' }) {
-  const { applications, activeDrops, archivedDrops, reviewApplication, deleteApplication, openConfirm } =
+  const { applications, activeDrops, archivedDrops, reviewApplication, deleteApplication, openConfirm, syncFromBackend, showToast } =
     useMarketplace()
   const [notes, setNotes] = useState({})
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('All')
+  const [bulkBusy, setBulkBusy] = useState(false)
 
   const baseItems = useMemo(() => {
     if (mode === 'queue') {
@@ -34,6 +36,34 @@ export function AdminQueuePage({ mode = 'queue' }) {
     })
   }, [baseItems, mode, statusFilter, query])
 
+  const handleBulkAction = (action) => {
+    const ids = items.filter((a) => !a.demo && a.id).map((a) => a.id)
+    if (!ids.length) return
+    openConfirm({
+      title: `Bulk ${action} (${ids.length} items)?`,
+      message: `Applies "${action}" to all ${ids.length} currently filtered non-demo listings.`,
+      confirmLabel: `Apply ${action}`,
+      danger: action === 'Decline' || action === 'Archive',
+      onConfirm: async () => {
+        setBulkBusy(true)
+        try {
+          const res = await runAdminBulkActionApi({
+            section: mode === 'queue' ? 'moderation' : 'listings',
+            action,
+            ids,
+            reason: `Bulk ${action} via Admin Pro ${mode === 'queue' ? 'Moderation Queue' : 'All Listings'}`,
+          })
+          showToast(`Updated ${res.modified} listing(s).`, 'success')
+          if (typeof syncFromBackend === 'function') await syncFromBackend()
+        } catch (err) {
+          showToast(err.response?.data?.error || 'Bulk update failed.', 'error')
+        } finally {
+          setBulkBusy(false)
+        }
+      },
+    })
+  }
+
   return (
     <div className="anim-in">
       <div className="dash-header">
@@ -45,7 +75,18 @@ export function AdminQueuePage({ mode = 'queue' }) {
               : 'Search, filter, preview, and moderate the entire EarlyStage listing inventory in MongoDB.'}
           </p>
         </div>
-        <div className="search-box" style={{ width: 250 }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          {items.length > 1 && mode === 'queue' && (
+            <button type="button" className="btn btn-sm" disabled={bulkBusy} onClick={() => handleBulkAction('Approve')}>
+              <Layers size={14} aria-hidden="true" /> Bulk Approve ({items.length})
+            </button>
+          )}
+          {items.length > 1 && mode === 'all' && (
+            <button type="button" className="btn btn-secondary btn-sm" disabled={bulkBusy} onClick={() => handleBulkAction('Archive')}>
+              <Layers size={14} aria-hidden="true" /> Bulk Archive ({items.length})
+            </button>
+          )}
+          <div className="search-box" style={{ width: 250 }}>
           <Search size={15} className="search-box-icon" aria-hidden="true" />
           <input
             type="search"
@@ -58,6 +99,7 @@ export function AdminQueuePage({ mode = 'queue' }) {
               <X size={13} />
             </button>
           )}
+          </div>
         </div>
       </div>
 

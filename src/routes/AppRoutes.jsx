@@ -1,19 +1,29 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { RoleRoute } from '../components/auth/RoleRoute'
+import { AdminPortalLayout } from '../components/admin/AdminPortalLayout'
 import { BrandPortalLayout } from '../components/brand/BrandPortalLayout'
 import { CustomerPortalLayout } from '../components/customer/CustomerPortalLayout'
 import { Layout } from '../components/layout/Layout'
-import { PortalLayout } from '../components/layout/PortalLayout'
 import { useAuth } from '../hooks/useAuth'
 import { AboutPage } from '../pages/AboutPage'
+import { AdminAnalyticsPage } from '../pages/admin/AdminAnalyticsPage'
 import { AdminAuctionPage } from '../pages/admin/AdminAuctionPage'
+import { AdminBackupsPage } from '../pages/admin/AdminBackupsPage'
 import { AdminBillingPage } from '../pages/admin/AdminBillingPage'
+import { AdminContentPage } from '../pages/admin/AdminContentPage'
+import { AdminCouponsPage } from '../pages/admin/AdminCouponsPage'
 import { AdminCoursePage } from '../pages/admin/AdminCoursePage'
+import { AdminInventoryPage } from '../pages/admin/AdminInventoryPage'
+import { AdminMediaPage } from '../pages/admin/AdminMediaPage'
 import { AdminOverviewPage } from '../pages/admin/AdminOverviewPage'
 import { AdminQueuePage } from '../pages/admin/AdminQueuePage'
 import { AdminRegistryPage } from '../pages/admin/AdminRegistryPage'
+import { AdminReturnsPage } from '../pages/admin/AdminReturnsPage'
 import { AdminServicesPage } from '../pages/admin/AdminServicesPage'
+import { AdminSiteControlsPage } from '../pages/admin/AdminSiteControlsPage'
+import { AdminStudioPage } from '../pages/admin/AdminStudioPage'
 import { AdminSupportPage } from '../pages/admin/AdminSupportPage'
+import { AdminTeamPage } from '../pages/admin/AdminTeamPage'
 import { AdminUsersPage } from '../pages/admin/AdminUsersPage'
 import { AdminWalletsPage } from '../pages/admin/AdminWalletsPage'
 import { ApplyPage } from '../pages/ApplyPage'
@@ -118,28 +128,38 @@ export function AppRoutes() {
         <Route path="settings" element={<CustomerSettingsPage />} />
       </Route>
 
-      {/* Dedicated Admin Portal (Own Sidebar Shell) */}
+      {/* Dedicated Admin Pro Portal (All old + new MongoDB-backed features) */}
       <Route
         path="admin"
         element={
           <RoleRoute allow={['admin']}>
-            <PortalLayout portalRole="admin" />
+            <AdminPortalLayout />
           </RoleRoute>
         }
       >
         <Route index element={<AdminOverviewPage />} />
+        <Route path="analytics" element={<AdminAnalyticsPage />} />
+        <Route path="studio" element={<AdminStudioPage />} />
+        <Route path="content" element={<AdminContentPage />} />
+        <Route path="media" element={<AdminMediaPage />} />
+        <Route path="coupons" element={<AdminCouponsPage />} />
+        <Route path="controls" element={<AdminSiteControlsPage />} />
         <Route path="users" element={<AdminUsersPage />} />
         <Route path="queue" element={<AdminQueuePage mode="queue" />} />
+        <Route path="inventory" element={<AdminInventoryPage />} />
         <Route path="listings" element={<AdminQueuePage mode="all" />} />
         <Route path="registry" element={<AdminRegistryPage />} />
         <Route path="auction" element={<AdminAuctionPage />} />
         <Route path="wallets" element={<AdminWalletsPage />} />
         <Route path="orders" element={<BrandOrdersPage adminView />} />
+        <Route path="returns" element={<AdminReturnsPage />} />
         <Route path="leads" element={<BrandLeadsPage />} />
         <Route path="services" element={<AdminServicesPage />} />
         <Route path="support" element={<AdminSupportPage />} />
         <Route path="course" element={<AdminCoursePage />} />
         <Route path="billing" element={<AdminBillingPage />} />
+        <Route path="team" element={<AdminTeamPage />} />
+        <Route path="backups" element={<AdminBackupsPage />} />
         <Route path="settings" element={<PortalSettingsPage />} />
       </Route>
 

@@ -1,15 +1,20 @@
-import { RefreshCw, Search, Wallet, X } from 'lucide-react'
+import { Coins, RefreshCw, Search, Wallet, X } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { fetchAdminWalletsApi } from '../../api/adminApi'
+import { adjustAdminWalletApi } from '../../api/adminProApi'
 import { EmptyState } from '../../components/common/EmptyState'
+import { useMarketplace } from '../../hooks/useMarketplace'
 
 const TXN_TYPES = ['all', 'TOPUP', 'BID_LOCK', 'BID_RELEASED', 'BID_CONSUMED', 'ADMIN_ADJUST']
 
 export function AdminWalletsPage() {
+  const { showToast } = useMarketplace()
   const [data, setData] = useState({ summary: { circulating: 0, locked: 0, byType: {} }, wallets: [], transactions: [] })
   const [loading, setLoading] = useState(true)
   const [query, setQuery] = useState('')
   const [txnType, setTxnType] = useState('all')
+  const [adjusting, setAdjusting] = useState(null)
+  const [saving, setSaving] = useState(false)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -28,6 +33,26 @@ export function AdminWalletsPage() {
     return () => window.clearTimeout(timer)
   }, [load])
 
+  const submitAdjust = async (e) => {
+    e.preventDefault()
+    if (!adjusting?.userId) return
+    setSaving(true)
+    try {
+      await adjustAdminWalletApi(adjusting.userId, {
+        direction: adjusting.direction,
+        amount: Number(adjusting.amount),
+        reason: adjusting.reason.trim(),
+      })
+      showToast('Token wallet adjusted and logged to DPDP audit trail.', 'success')
+      setAdjusting(null)
+      load()
+    } catch (err) {
+      showToast(err.response?.data?.error || 'Could not adjust wallet.', 'error')
+    } finally {
+      setSaving(false)
+    }
+  }
+
   const byType = data.summary?.byType || {}
 
   return (
@@ -35,12 +60,30 @@ export function AdminWalletsPage() {
       <div className="dash-header">
         <div>
           <h1>Token Wallets &amp; Ledger</h1>
-          <p>Monitor EarlyStage bidding tokens (₹1 = 1 TKN), escrow balances, top-ups, consumed wins, and refunds.</p>
+          <p>Monitor EarlyStage bidding tokens (₹1 = 1 TKN), escrow balances, top-ups, consumed wins, and manual adjustments.</p>
         </div>
-        <button type="button" className="btn btn-secondary btn-sm" onClick={load}>
-          <RefreshCw size={14} aria-hidden="true" />
-          Refresh
-        </button>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="btn btn-sm"
+            disabled={!data.wallets.length}
+            onClick={() =>
+              setAdjusting({
+                userId: data.wallets[0]?.id || '',
+                direction: 'credit',
+                amount: 100,
+                reason: '',
+              })
+            }
+          >
+            <Coins size={14} aria-hidden="true" />
+            Adjust tokens
+          </button>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={load}>
+            <RefreshCw size={14} aria-hidden="true" />
+            Refresh
+          </button>
+        </div>
       </div>
 
       <section className="stats-grid" aria-label="Token economy KPIs">
@@ -166,6 +209,50 @@ export function AdminWalletsPage() {
           )}
         </section>
       </div>
+
+      {adjusting && (
+        <div className="ap-modal-backdrop" onClick={() => setAdjusting(null)}>
+          <div className="ap-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Adjust token wallet">
+            <div className="ap-modal-head">
+              <h2>Manual token adjustment</h2>
+              <button type="button" className="ap-icon-btn" onClick={() => setAdjusting(null)} aria-label="Close"><X size={16} /></button>
+            </div>
+            <form className="ap-form" onSubmit={submitAdjust}>
+              <div className="ap-field">
+                <label>Account</label>
+                <select required value={adjusting.userId} onChange={(e) => setAdjusting((p) => ({ ...p, userId: e.target.value }))}>
+                  {data.wallets.map((w) => (
+                    <option key={w.id} value={w.id}>
+                      {w.name} ({w.tokenBalance.toLocaleString('en-IN')} TKN)
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="ap-dual">
+                <div className="ap-field">
+                  <label>Type</label>
+                  <select value={adjusting.direction} onChange={(e) => setAdjusting((p) => ({ ...p, direction: e.target.value }))}>
+                    <option value="credit">Credit (+ TKN)</option>
+                    <option value="debit">Debit (- TKN)</option>
+                  </select>
+                </div>
+                <div className="ap-field">
+                  <label>Amount (TKN)</label>
+                  <input type="number" min={1} max={1000000} required value={adjusting.amount} onChange={(e) => setAdjusting((p) => ({ ...p, amount: e.target.value }))} />
+                </div>
+              </div>
+              <div className="ap-field">
+                <label>Audit reason (required, 5+ characters)</label>
+                <input required minLength={5} placeholder="e.g. Manual reconciliation for failed bid release" value={adjusting.reason} onChange={(e) => setAdjusting((p) => ({ ...p, reason: e.target.value }))} />
+              </div>
+              <div className="ap-actions" style={{ justifyContent: 'flex-end' }}>
+                <button type="button" className="ap-btn" onClick={() => setAdjusting(null)}>Cancel</button>
+                <button type="submit" className="ap-btn ap-btn-primary" disabled={saving}>Apply adjustment</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
