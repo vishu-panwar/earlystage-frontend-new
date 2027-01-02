@@ -1,34 +1,99 @@
-import { Check, ShoppingCart } from 'lucide-react'
+import {
+  BadgeCheck,
+  Briefcase,
+  Check,
+  Clock3,
+  Crown,
+  Heart,
+  MapPin,
+  Package,
+  ShoppingCart,
+  Sparkles,
+} from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { useCart } from '../../hooks/useCart'
-import { formatBatchDate, formatMoney, formatTimeLeft } from '../../utils/helpers'
-import { ProductVisual } from './ProductVisual'
+import { useMarketplace } from '../../hooks/useMarketplace'
+import { formatMoney, formatTimeLeft, safeURL } from '../../utils/helpers'
+import '../../styles/discover-editorial.css'
 
 const RANK_LABELS = ['', 'King slot', 'Runner-up', 'Contender']
 
-export function DropCard({ product, podium = false, displayRank = null, previewOnly = false }) {
+function isServiceOffer(product) {
+  return Boolean(
+    product?.digital ||
+      product?.offerType === 'Service' ||
+      product?.category === 'Software & services'
+  )
+}
+
+const BRAND_PHOTO_FALLBACKS = {
+  'kalyan botanicals': '/discover/kalyan.webp',
+  'nirmala pantry': '/discover/nirmala.webp',
+  'clay & co.': '/discover/clay.webp',
+  nomadcraft: '/discover/nomad.webp',
+  papertrail: '/discover/paper.webp',
+  'thread & field': '/discover/thread.webp',
+}
+
+function resolveCardPhoto(photo, brand) {
+  if (photo && /^\/drops\/[a-z0-9-]+\.(png|webp|jpg|svg)$/i.test(photo)) return photo
+  const safe = safeURL(photo)
+  if (safe) return safe
+  const key = String(brand || '').trim().toLowerCase()
+  return BRAND_PHOTO_FALLBACKS[key] || ''
+}
+
+export function DropCard({
+  product,
+  podium = false,
+  displayRank = null,
+  ending = false,
+  previewOnly = false,
+}) {
   const { user } = useAuth()
-  const { addToCart, isInCart } = useCart()
+  const { addToCart, isInCart, cartItems } = useCart()
+  const { isSaved, toggleSave } = useMarketplace()
   const navigate = useNavigate()
-  const rank = podium && displayRank >= 1 && displayRank <= 3 ? displayRank : product.rank
+
   const showMedal = podium && displayRank >= 1 && displayRank <= 3
-  const tagText =
-    podium && !showMedal && rank
-      ? `Rank #${rank}`
-      : !podium && displayRank
-        ? `Slot #${displayRank}`
-        : formatTimeLeft(product.days)
-  const batchDate = formatBatchDate(product.batch)
-  const timeNote = product.archive
+  const rank = showMedal ? displayRank : product?.rank || displayRank
+  const days = Number(product?.days ?? 60)
+  const archived = Boolean(product?.archive)
+  const digital = isServiceOffer(product)
+  const isUrgent = !archived && !product?.upcoming && days <= 7
+  const photo = resolveCardPhoto(product?.photo, product?.brand)
+  const code = product?.code || 'other'
+  const saved = !previewOnly && product?.id ? isSaved(product.id) : false
+
+  const timeLabel = archived
     ? 'Graduated'
-    : product.bidAmount
-      ? `Bid ${formatMoney(product.bidAmount)}`
-      : rank
-        ? formatTimeLeft(product.days)
-        : product.city || ''
-  const inCart = !previewOnly && isInCart(`listing:${product.id}`)
-  const canCart = !previewOnly && !product.archive && Number(product.price) > 0 && (!user || user.role !== 'brand')
+    : product?.upcoming
+      ? 'Coming tomorrow'
+      : days >= 60
+        ? 'New today'
+        : days === 1
+          ? 'Last day'
+          : formatTimeLeft(days)
+
+  const tagText =
+    showMedal || ending || archived || product?.upcoming
+      ? timeLabel
+      : displayRank
+        ? `Slot #${displayRank}`
+        : timeLabel
+
+  const cartItemKey = `listing:${product?.id}`
+  const inCart = !previewOnly && isInCart(cartItemKey)
+  const cartQty = inCart
+    ? cartItems.find((i) => i.key === cartItemKey)?.quantity || 1
+    : 0
+  const canCart =
+    !previewOnly &&
+    !archived &&
+    !product?.upcoming &&
+    Number(product?.price) > 0 &&
+    (!user || user.role !== 'brand')
 
   const handleQuickCart = (e) => {
     e.preventDefault()
@@ -41,87 +106,209 @@ export function DropCard({ product, podium = false, displayRank = null, previewO
       navigate('/customer/cart')
       return
     }
-    addToCart({ sourceType: 'listing', listingId: product.id }, product.title || product.brand)
+    addToCart(
+      { sourceType: 'listing', listingId: product.id },
+      product.title || product.brand
+    )
   }
 
-  return (
-    <article
-      className={`drop-card ${showMedal ? `medal place-${rank}` : ''}`}
-    >
-      {showMedal && (
-        <div className="medal-ribbon" aria-label={`Rank ${rank} ${RANK_LABELS[rank]}`}>
-          <i className="medal-crown" aria-hidden="true" />
-          <span className="medal-label">
-            #{rank} <span className="medal-title-text">{RANK_LABELS[rank]}</span>
-            {rank === 1 && (
-              <span className="medal-stars" aria-hidden="true">
-                ★★★★★
-              </span>
-            )}
-          </span>
-        </div>
+  const handleSave = (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    if (product?.id) toggleSave(product.id)
+  }
+
+  const cardClasses = [
+    'es-dcard',
+    showMedal ? `win place${rank}` : '',
+    ending ? 'is-ending' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
+  const picContent = (
+    <>
+      {photo ? (
+        <img
+          src={photo}
+          alt={`${product?.brand || 'Brand'} — ${product?.title || ''}`}
+          className="es-dcard-img"
+          referrerPolicy="no-referrer"
+          decoding="async"
+          loading="lazy"
+        />
+      ) : code !== 'other' ? (
+        <div
+          className={`es-dcard-sprite product-visual v-${code}`}
+          aria-hidden="true"
+        />
+      ) : (
+        <span className="es-dcard-initial" aria-hidden="true">
+          {(product?.brand || 'E').trim().charAt(0).toUpperCase()}
+        </span>
       )}
 
-      <ProductVisual
-        product={product}
-        showSave={!previewOnly}
-        tagText={tagText}
-        previewOnly={previewOnly}
-      />
+      <span
+        className={`es-dcard-tag ${
+          archived ? 'archived' : isUrgent || ending ? 'soon' : ''
+        }`}
+      >
+        {(isUrgent || ending) && !archived && (
+          <Clock3 size={13} strokeWidth={2.2} aria-hidden="true" />
+        )}
+        {tagText}
+      </span>
+    </>
+  )
 
-      <div className="drop-caption">
-        <h3 className="drop-caption-title">
-          {previewOnly ? (
-            <span>{product.brand || 'Your brand name'}</span>
-          ) : (
-            <Link to={`/product/${product.id}`}>{product.brand}</Link>
+  return (
+    <article className={cardClasses}>
+      {showMedal && (
+        <>
+          {rank === 1 && (
+            <img
+              src="/discover/crown.webp"
+              alt=""
+              className="es-dcard-tiara"
+              aria-hidden="true"
+            />
           )}
-        </h3>
+          <span
+            className="es-dcard-ribbon"
+            aria-label={`Rank ${rank} ${RANK_LABELS[rank]}`}
+          >
+            {rank !== 1 && (
+              <Crown size={15} strokeWidth={2.3} aria-hidden="true" />
+            )}
+            <b>#{rank}</b> {RANK_LABELS[rank]}
+            {rank === 1 && <Sparkles size={13} aria-hidden="true" />}
+          </span>
+        </>
+      )}
 
-        <span className="drop-subtitle">
-          {product.title || 'Product title goes here'}
-        </span>
+      <div className="es-dcard-frame">
+        <div className="es-dcard-media">
+          {previewOnly ? (
+            <div className="es-dcard-pic">{picContent}</div>
+          ) : (
+            <Link
+              to={`/product/${product.id}`}
+              className="es-dcard-pic"
+              aria-label={`View ${product.title || product.brand}`}
+            >
+              {picContent}
+            </Link>
+          )}
 
-        <div
-          className={`drop-meta-row ${!product.archive && product.days <= 7 ? 'ending' : ''}`}
-        >
-          <span>{timeNote}</span>
-          {batchDate && <span>· Auction {batchDate}</span>}
-          {!batchDate && product.city && rank && <span>· {product.city}</span>}
+          {!archived && !previewOnly && (
+            <button
+              type="button"
+              className="es-dcard-save"
+              aria-pressed={saved}
+              aria-label={`${saved ? 'Unsave' : 'Save'} ${product.brand}`}
+              onClick={handleSave}
+            >
+              <Heart
+                size={18}
+                strokeWidth={2}
+                fill={saved ? 'currentColor' : 'none'}
+                aria-hidden="true"
+              />
+            </button>
+          )}
         </div>
 
-        {Number(product.price) > 0 && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 'auto' }}>
-            <strong className="drop-price" style={{ marginTop: 0 }}>
-              <small>Price</small>
-              {formatMoney(product.price)}
+        <div className="es-dcard-info">
+          <div className="es-dcard-subline">
+            <span className={`es-dcard-kind ${digital ? 'service' : ''}`}>
+              {digital ? (
+                <Briefcase size={13} strokeWidth={2.1} aria-hidden="true" />
+              ) : (
+                <Package size={13} strokeWidth={2.1} aria-hidden="true" />
+              )}
+              {digital ? 'Service' : 'Product'}
+            </span>
+            <small>
+              {showMedal || ending || !product?.days ? (
+                product?.city ? (
+                  <>
+                    <MapPin size={13} aria-hidden="true" />
+                    <span>{product.city}</span>
+                  </>
+                ) : (
+                  timeLabel
+                )
+              ) : (
+                timeLabel
+              )}
+            </small>
+          </div>
+
+          {previewOnly ? (
+            <h3 className="es-dcard-brand">
+              <span>{product?.brand || 'Your brand name'}</span>
+            </h3>
+          ) : (
+            <Link to={`/product/${product.id}`} className="es-dcard-brand">
+              <span>{product?.brand}</span>
+              {product?.verified && (
+                <BadgeCheck size={16} aria-label="Verified brand" />
+              )}
+            </Link>
+          )}
+
+          {previewOnly ? (
+            <p className="es-dcard-title">
+              {product?.title || 'Product title goes here'}
+            </p>
+          ) : (
+            <Link to={`/product/${product.id}`} className="es-dcard-title">
+              {product?.title || 'View launch details'}
+            </Link>
+          )}
+
+          <div className="es-dcard-buyrow">
+            <strong>
+              {Number(product?.price) > 0
+                ? formatMoney(product.price)
+                : product?.bidAmount
+                  ? formatMoney(product.bidAmount)
+                  : 'New drop'}
+              {digital && Number(product?.price) > 0 && (
+                <small> / session</small>
+              )}
             </strong>
-            {canCart && (
+
+            {canCart ? (
               <button
                 type="button"
-                aria-label={inCart ? 'Go to cart' : `Add ${product.title} to cart`}
+                className={`es-dcard-btn ${inCart ? 'in-bag' : ''}`}
+                aria-label={
+                  inCart
+                    ? `In cart (${cartQty})`
+                    : `Add ${product.title || product.brand} to cart`
+                }
                 onClick={handleQuickCart}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 5,
-                  padding: '6px 11px',
-                  borderRadius: 99,
-                  fontSize: 12.5,
-                  fontWeight: 700,
-                  border: inCart ? '1px solid #8ad2af' : '1px solid #cbd9fb',
-                  background: inCart ? 'var(--green-soft)' : 'var(--blue-soft)',
-                  color: inCart ? '#146c43' : 'var(--blue)',
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                }}
               >
-                {inCart ? <Check size={13} strokeWidth={2.6} /> : <ShoppingCart size={13} />}
-                {inCart ? 'In cart' : 'Add'}
+                {inCart ? (
+                  <>
+                    <Check size={15} strokeWidth={2.5} aria-hidden="true" />
+                    In cart{cartQty > 1 ? ` (${cartQty})` : ''}
+                  </>
+                ) : (
+                  <>
+                    <ShoppingCart size={15} aria-hidden="true" />
+                    Add to cart
+                  </>
+                )}
               </button>
-            )}
+            ) : !previewOnly && !archived && product?.bidAmount ? (
+              <span className="es-dcard-bid-pill">
+                Bid {formatMoney(product.bidAmount)}
+              </span>
+            ) : null}
           </div>
-        )}
+        </div>
       </div>
     </article>
   )

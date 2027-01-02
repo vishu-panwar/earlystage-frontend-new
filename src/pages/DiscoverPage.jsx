@@ -60,10 +60,20 @@ function isServiceDrop(p) {
   )
 }
 
-function resolvePhoto(photo) {
-  if (!photo) return ''
-  if (/^\/drops\/[a-z0-9-]+\.(png|webp|jpg|svg)$/i.test(photo)) return photo
-  return safeURL(photo)
+const BRAND_PHOTO_FALLBACKS = {
+  'kalyan botanicals': '/discover/kalyan.webp',
+  'nirmala pantry': '/discover/nirmala.webp',
+  'clay & co.': '/discover/clay.webp',
+  nomadcraft: '/discover/nomad.webp',
+  papertrail: '/discover/paper.webp',
+  'thread & field': '/discover/thread.webp',
+}
+
+function resolvePhoto(photo, brand) {
+  if (photo && /^\/drops\/[a-z0-9-]+\.(png|webp|jpg|svg)$/i.test(photo)) return photo
+  const safe = safeURL(photo)
+  if (safe) return safe
+  return BRAND_PHOTO_FALLBACKS[String(brand || '').trim().toLowerCase()] || ''
 }
 
 function getCarouselSize() {
@@ -377,7 +387,8 @@ export function DiscoverPage() {
     setSort(SORT_OPTIONS[0])
   }
 
-  const isDefaultHero = !site?.hero || site.hero === '/hero.webp'
+  const isDefaultHero = !site?.hero || site.hero === '/hero.webp' || site.hero === '/discover/hero-box.webp'
+  const heroSrc = isDefaultHero ? '/discover/hero-box.webp' : site.hero
 
   return (
     <div className="anim-in es-disc">
@@ -471,7 +482,7 @@ export function DiscoverPage() {
             </svg>
           )}
           <img
-            src={site?.hero || '/hero.webp'}
+            src={heroSrc}
             width="1536"
             height="1024"
             fetchPriority="high"
@@ -649,7 +660,7 @@ export function DiscoverPage() {
           </div>
         )}
 
-        <div className="drops-wrapper" aria-live="polite">
+        <div className="es-disc-drops-wrap" aria-live="polite">
           {viewMode === 'next' && revealPhase === 'locked' ? (
             <section className="next-bidding-card" aria-label="Waiting for 5 PM reveal">
               <span className="next-bidding-pill">
@@ -754,22 +765,16 @@ export function DiscoverPage() {
               )}
 
               {showPodium && king && (
-                <div className="podium">
-                  <div className="podium-king">
-                    <DropCard product={king} podium displayRank={1} />
-                  </div>
-                  {runners.length > 0 && (
-                    <div className="podium-runners">
-                      {runners.map((p, idx) => (
-                        <DropCard key={p.id} product={p} podium displayRank={idx + 2} />
-                      ))}
-                    </div>
-                  )}
+                <div className="es-dcard-podium">
+                  <DropCard product={king} podium displayRank={1} />
+                  {runners.map((p, idx) => (
+                    <DropCard key={p.id} product={p} podium displayRank={idx + 2} />
+                  ))}
                 </div>
               )}
 
               {(restDrops.length > 0 || showFounderTile) && (
-                <div className="drop-grid">
+                <div className="es-dcard-grid">
                   {restDrops.map((p, idx) => (
                     <DropCard
                       key={p.id}
@@ -850,7 +855,7 @@ export function DiscoverPage() {
         <div className="es-disc-last-grid" aria-live="polite">
           {visibleExpiring.length > 0 ? (
             visibleExpiring.map((p) => (
-              <DropCard key={p.id} product={p} podium={false} />
+              <DropCard key={p.id} product={p} podium={false} ending />
             ))
           ) : (
             <EmptyState
@@ -943,7 +948,7 @@ export function DiscoverPage() {
         {featuredStrip.length > 0 && (
           <div className="es-disc-brand-strip">
             {featuredStrip.map((p) => {
-              const img = resolvePhoto(p.photo)
+              const img = resolvePhoto(p.photo, p.brand)
               const saved = isSaved(p.id)
               return (
                 <div key={p.id} className="es-disc-brand-card">
@@ -1014,7 +1019,7 @@ export function DiscoverPage() {
               </div>
               {cityMatches.length > 0 ? (
                 cityMatches.map((p) => {
-                  const img = resolvePhoto(p.photo)
+                  const img = resolvePhoto(p.photo, p.brand)
                   return (
                     <Link
                       key={p.id}
