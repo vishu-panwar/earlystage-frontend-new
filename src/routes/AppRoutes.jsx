@@ -10,18 +10,15 @@ import { AdminAnalyticsPage } from '../pages/admin/AdminAnalyticsPage'
 import { AdminAuctionPage } from '../pages/admin/AdminAuctionPage'
 import { AdminBackupsPage } from '../pages/admin/AdminBackupsPage'
 import { AdminBillingPage } from '../pages/admin/AdminBillingPage'
-import { AdminContentPage } from '../pages/admin/AdminContentPage'
 import { AdminCouponsPage } from '../pages/admin/AdminCouponsPage'
 import { AdminCoursePage } from '../pages/admin/AdminCoursePage'
 import { AdminInventoryPage } from '../pages/admin/AdminInventoryPage'
-import { AdminMediaPage } from '../pages/admin/AdminMediaPage'
 import { AdminOverviewPage } from '../pages/admin/AdminOverviewPage'
 import { AdminQueuePage } from '../pages/admin/AdminQueuePage'
 import { AdminRegistryPage } from '../pages/admin/AdminRegistryPage'
 import { AdminReturnsPage } from '../pages/admin/AdminReturnsPage'
 import { AdminServicesPage } from '../pages/admin/AdminServicesPage'
 import { AdminSiteControlsPage } from '../pages/admin/AdminSiteControlsPage'
-import { AdminStudioPage } from '../pages/admin/AdminStudioPage'
 import { AdminSupportPage } from '../pages/admin/AdminSupportPage'
 import { AdminTeamPage } from '../pages/admin/AdminTeamPage'
 import { AdminUsersPage } from '../pages/admin/AdminUsersPage'
@@ -139,9 +136,9 @@ export function AppRoutes() {
       >
         <Route index element={<AdminOverviewPage />} />
         <Route path="analytics" element={<AdminAnalyticsPage />} />
-        <Route path="studio" element={<AdminStudioPage />} />
-        <Route path="content" element={<AdminContentPage />} />
-        <Route path="media" element={<AdminMediaPage />} />
+        <Route path="studio" element={<Navigate to="/admin/controls" replace />} />
+        <Route path="content" element={<Navigate to="/admin/coupons" replace />} />
+        <Route path="media" element={<Navigate to="/admin" replace />} />
         <Route path="coupons" element={<AdminCouponsPage />} />
         <Route path="controls" element={<AdminSiteControlsPage />} />
         <Route path="users" element={<AdminUsersPage />} />

@@ -9,16 +9,13 @@ import {
   Crown,
   DatabaseBackup,
   ExternalLink,
-  FileText,
   GraduationCap,
   Headset,
-  Image,
   Inbox,
   LayoutDashboard,
   LogOut,
   Menu,
   Package,
-  Palette,
   Plus,
   RefreshCw,
   RotateCcw,
@@ -127,10 +124,7 @@ export function AdminPortalLayout() {
       { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
       { to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
 
-      { section: 'Website' },
-      { to: '/admin/studio', label: 'Website Studio', icon: Palette },
-      { to: '/admin/content', label: 'Pages & Content', icon: FileText },
-      { to: '/admin/media', label: 'Media Library', icon: Image },
+      { section: 'Offers & Controls' },
       { to: '/admin/coupons', label: 'Coupons & Offers', icon: TicketPercent },
       { to: '/admin/controls', label: 'Site Controls', icon: SlidersHorizontal },
 
@@ -377,11 +371,8 @@ export function AdminPortalLayout() {
                   <Link to="/admin/returns?new=1" onClick={() => setCreateOpen(false)}>
                     <RotateCcw size={15} aria-hidden="true" /> Create Return
                   </Link>
-                  <Link to="/admin/studio" onClick={() => setCreateOpen(false)}>
-                    <Palette size={15} aria-hidden="true" /> Edit Storefront
-                  </Link>
-                  <Link to="/admin/media" onClick={() => setCreateOpen(false)}>
-                    <Image size={15} aria-hidden="true" /> Upload Image
+                  <Link to="/admin/controls" onClick={() => setCreateOpen(false)}>
+                    <SlidersHorizontal size={15} aria-hidden="true" /> Maintenance Controls
                   </Link>
                 </div>
               )}

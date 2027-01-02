@@ -15,12 +15,12 @@ import {
   Headset,
   IndianRupee,
   Package,
-  Palette,
   Radio,
   ReceiptText,
   RotateCcw,
   ShieldCheck,
   ShoppingBag,
+  TicketPercent,
   Users,
   Wallet,
   X,
@@ -231,11 +231,11 @@ export function AdminOverviewPage() {
 
       {/* Quick Links */}
       <section className="ap-quick-grid">
-        <Link to="/admin/studio" className="ap-quick-card">
-          <span className="ap-glyph blue"><Palette size={17} /></span>
+        <Link to="/admin/coupons" className="ap-quick-card">
+          <span className="ap-glyph blue"><TicketPercent size={17} /></span>
           <div className="ap-quick-meta">
-            <strong>Website Studio</strong>
-            <span>Hero, banner, SEO &amp; versions</span>
+            <strong>Coupons &amp; Offers</strong>
+            <span>Promo codes &amp; checkout discounts</span>
           </div>
           <ChevronRight size={15} color="#768298" />
         </Link>

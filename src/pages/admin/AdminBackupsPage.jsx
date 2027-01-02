@@ -1,4 +1,4 @@
-import { DatabaseBackup, Download, FileText, History, RefreshCw } from 'lucide-react'
+import { DatabaseBackup, Download, FileText, RefreshCw } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { fetchAuditLogsApi } from '../../api/adminApi'
@@ -51,9 +51,6 @@ export function AdminBackupsPage() {
           <p>Download sanitized platform JSON snapshots, recover website versions, and inspect the DPDP audit log.</p>
         </div>
         <div className="ap-actions">
-          <Link to="/admin/studio" className="ap-btn">
-            <History size={15} /> Website versions
-          </Link>
           <button type="button" className="ap-btn" onClick={load}>
             <RefreshCw size={15} /> Refresh log
           </button>

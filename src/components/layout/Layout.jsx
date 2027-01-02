@@ -42,7 +42,8 @@ export function Layout() {
             borderBottom: '1px solid #f0d78c',
           }}
         >
-          Scheduled maintenance in progress — browsing stays open while checkout is temporarily paused.
+          {rules.maintenanceMessage || 'Scheduled maintenance in progress — browsing stays open while checkout is temporarily paused.'}
+          {rules.maintenanceEta ? ` · Expected back: ${rules.maintenanceEta}` : ''}
         </div>
       )}
       {site?.showNotice && site?.notice && (
